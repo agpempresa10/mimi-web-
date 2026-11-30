@@ -18,6 +18,8 @@ export interface Producto {
   destacado: boolean;
   tonoA: string;
   tonoB: string;
+  imagen: string | null;
+  tipo: string | null;
 }
 
 export interface TiendaInfo {

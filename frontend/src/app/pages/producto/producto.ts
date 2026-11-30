@@ -17,8 +17,12 @@ import { CarritoService } from '../../services/carrito.service';
         <div class="mt-6 grid md:grid-cols-2 gap-10 lg:gap-16">
           <div class="relative aspect-[3/4] overflow-hidden rounded-2xl"
                [style.background]="'linear-gradient(160deg,' + p.tonoA + ',' + p.tonoB + ')'">
+            @if (p.imagen && !sinFoto()) {
+              <img [src]="p.imagen" [alt]="p.nombre" (error)="sinFoto.set(true)" class="absolute inset-0 w-full h-full object-cover">
+            } @else {
             <span class="material-symbols-outlined absolute inset-0 grid place-items-center text-white/50"
                   style="font-size:180px; font-variation-settings:'wght' 100">checkroom</span>
+            }
           </div>
 
           <div class="md:py-6">
@@ -83,6 +87,7 @@ export class ProductoPage implements OnInit {
   talla = signal<string | null>(null);
   faltaTalla = signal(false);
   anadido = signal(false);
+  sinFoto = signal(false);
 
   ngOnInit() {
     this.route.paramMap.subscribe(m => {
@@ -90,6 +95,7 @@ export class ProductoPage implements OnInit {
       this.noExiste.set(false);
       this.talla.set(null);
       this.anadido.set(false);
+      this.sinFoto.set(false);
       this.tienda.producto(Number(m.get('id'))).subscribe({
         next: p => {
           this.producto.set(p);

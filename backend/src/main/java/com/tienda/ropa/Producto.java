@@ -14,7 +14,9 @@ public record Producto(
         boolean nuevo,
         boolean destacado,
         String tonoA,
-        String tonoB) {
+        String tonoB,
+        String imagen,
+        String tipo) {
 
     public record Color(String nombre, String hex) {}
 }

@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CurrencyPipe } from '@angular/common';
 import { Producto } from '../../services/tienda.service';
@@ -10,8 +10,13 @@ import { Producto } from '../../services/tienda.service';
     <a [routerLink]="['/producto', producto().id]" class="group block">
       <div class="relative aspect-[3/4] overflow-hidden rounded-2xl"
            [style.background]="'linear-gradient(160deg,' + producto().tonoA + ',' + producto().tonoB + ')'">
+        @if (producto().imagen && !sinFoto()) {
+          <img [src]="producto().imagen" [alt]="producto().nombre" (error)="sinFoto.set(true)" loading="lazy"
+               class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+        } @else {
         <span class="material-symbols-outlined absolute inset-0 grid place-items-center text-white/50 transition-transform duration-500 group-hover:scale-110"
               style="font-size:96px; font-variation-settings:'wght' 200">checkroom</span>
+        }
         @if (producto().nuevo) {
           <span class="absolute top-3 left-3 bg-white text-pine text-[10px] uppercase tracking-widest px-2 py-1 rounded-full">Novedad</span>
         }
@@ -40,4 +45,5 @@ import { Producto } from '../../services/tienda.service';
 })
 export class ProductoCard {
   producto = input.required<Producto>();
+  sinFoto = signal(false);
 }

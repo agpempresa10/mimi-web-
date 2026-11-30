@@ -23,10 +23,9 @@ import { ProductoCard } from '../../components/producto-card/producto-card';
         </div>
         <div class="relative h-[400px] md:h-[540px] grid place-items-center">
           <div class="absolute w-[340px] h-[340px] md:w-[460px] md:h-[460px] rounded-full border-2 border-pine/30"></div>
-          <div class="absolute w-[300px] h-[300px] md:w-[410px] md:h-[410px] rounded-full overflow-hidden"
-               style="background:linear-gradient(160deg,#f3cdd8,#d98fa7)">
-            <span class="material-symbols-outlined absolute inset-0 grid place-items-center text-white/60"
-                  style="font-size:180px; font-variation-settings:'wght' 100">checkroom</span>
+          <div class="absolute w-[300px] h-[300px] md:w-[410px] md:h-[410px] rounded-full overflow-hidden shadow-xl"
+               style="background:#fff">
+            <img src="/img/logo-mimi.jpg" alt="MiMi moda y complementos" class="w-full h-full object-cover scale-110">
           </div>
           @for (f of flores; track $index) {
             <span class="absolute text-pine/60" [style.left]="f.x" [style.top]="f.y" [style.font-size]="f.s">✿</span>
@@ -44,8 +43,14 @@ import { ProductoCard } from '../../components/producto-card/producto-card';
           <a routerLink="/tienda" [queryParams]="{ categoria: c.nombre }"
              class="group relative aspect-[4/3] overflow-hidden rounded-2xl flex items-end p-5"
              [style.background]="'linear-gradient(160deg,' + c.a + ',' + c.b + ')'">
-            <span class="material-symbols-outlined absolute right-4 top-4 text-white/70 transition-transform group-hover:scale-125" style="font-size:44px">{{ c.icono }}</span>
-            <span class="font-display text-2xl text-white drop-shadow">{{ c.nombre }}</span>
+            @if (c.img) {
+              <img [src]="c.img" [alt]="c.nombre" loading="lazy"
+                   class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+              <span class="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent"></span>
+            } @else {
+              <span class="material-symbols-outlined absolute right-4 top-4 text-white/70 transition-transform group-hover:scale-125" style="font-size:44px">{{ c.icono }}</span>
+            }
+            <span class="relative font-display text-2xl text-white drop-shadow">{{ c.nombre }}</span>
           </a>
         }
       </div>
@@ -116,12 +121,12 @@ export class Home implements OnInit {
   ];
 
   categorias = [
-    { nombre: 'Ropa', icono: 'checkroom', a: '#f3cdd8', b: '#d98fa7' },
-    { nombre: 'Abrigos y chaquetas', icono: 'dry_cleaning', a: '#d9c3b5', b: '#a88470' },
-    { nombre: 'Pijamas', icono: 'bedtime', a: '#e6d7ee', b: '#b89cc8' },
-    { nombre: 'Calzado', icono: 'steps', a: '#ecd9c6', b: '#c9a37d' },
-    { nombre: 'Bolsos', icono: 'shopping_bag', a: '#e9c2c2', b: '#c07f86' },
-    { nombre: 'MiMi Kids', icono: 'child_care', a: '#d6e2cb', b: '#9cae8a' },
+    { nombre: 'Ropa', icono: 'checkroom', a: '#f3cdd8', b: '#d98fa7', img: '/img/categorias/ropa.jpg' },
+    { nombre: 'Conjuntos', icono: 'apparel', a: '#e6d7ee', b: '#b89cc8', img: '/img/productos/23.jpg' },
+    { nombre: 'Abrigos y chaquetas', icono: 'dry_cleaning', a: '#d9c3b5', b: '#a88470', img: '/img/productos/1.jpg' },
+    { nombre: 'Calzado', icono: 'steps', a: '#ecd9c6', b: '#c9a37d', img: '/img/productos/10.jpg' },
+    { nombre: 'Bolsos', icono: 'shopping_bag', a: '#e9c2c2', b: '#c07f86', img: '/img/productos/11.jpg' },
+    { nombre: 'MiMi Kids', icono: 'child_care', a: '#d6e2cb', b: '#9cae8a', img: '/img/productos/4.jpg' },
   ];
 
   valores = [

@@ -19,18 +19,35 @@ import { Logo } from '../logo/logo';
         <nav class="hidden md:flex items-center gap-7 text-sm uppercase tracking-widest">
           <a routerLink="/tienda" class="hover:text-pine">Novedades</a>
           <a routerLink="/tienda" [queryParams]="{ categoria: 'Ropa' }" class="hover:text-pine">Ropa</a>
+          <a routerLink="/tienda" [queryParams]="{ categoria: 'Conjuntos' }" class="hover:text-pine">Conjuntos</a>
           <a routerLink="/tienda" [queryParams]="{ categoria: 'Calzado' }" class="hover:text-pine">Calzado</a>
           <a routerLink="/tienda" [queryParams]="{ categoria: 'MiMi Kids' }" class="hover:text-pine">MiMi Kids</a>
         </nav>
 
-        <a routerLink="/" class="absolute left-1/2 -translate-x-1/2 whitespace-nowrap">
+        <a routerLink="/" class="outline-none focus-visible:ring-2 focus-visible:ring-pine/40 rounded absolute left-1/2 -translate-x-1/2 whitespace-nowrap">
           <span class="xl:hidden"><app-logo /></span>
           <span class="hidden xl:inline"><app-logo [completo]="true" /></span>
         </a>
 
         <div class="flex items-center gap-4">
-          <a href="https://www.instagram.com/mimi_modaycomplementos/" target="_blank" rel="noopener"
-             class="hidden sm:inline text-sm uppercase tracking-widest hover:text-pine">Instagram</a>
+          <div class="flex items-center gap-3 sm:gap-4">
+            <a [href]="mapa" target="_blank" rel="noopener" aria-label="Cómo llegar" title="Cómo llegar"
+               class="hover:text-pine flex">
+              <span class="material-symbols-outlined" style="font-size:24px">location_on</span>
+            </a>
+            <a href="https://www.instagram.com/mimi_modaycomplementos/" target="_blank" rel="noopener"
+               aria-label="Instagram" title="Instagram" class="hover:text-pine">
+              <svg viewBox="0 0 24 24" class="w-[21px] h-[21px]" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/>
+              </svg>
+            </a>
+            <a href="https://www.tiktok.com/@mimi_modaycomplementos" target="_blank" rel="noopener"
+               aria-label="TikTok" title="TikTok" class="hover:text-pine">
+              <svg viewBox="0 0 24 24" class="w-[20px] h-[20px]" fill="currentColor" aria-hidden="true">
+                <path d="M16.6 3c.4 2.1 1.7 3.6 3.9 3.8v3.1c-1.5.1-2.8-.4-3.9-1.1v6.4c0 3.5-2.6 5.8-5.8 5.8-3.4 0-5.8-2.6-5.8-5.7 0-3.4 2.9-6 6.6-5.6v3.2c-.4-.1-.7-.2-1-.2-1.4 0-2.5 1.1-2.5 2.6 0 1.4 1.1 2.5 2.5 2.5 1.6 0 2.6-1 2.6-2.9V3h3.4z"/>
+              </svg>
+            </a>
+          </div>
           <a routerLink="/carrito" class="relative flex items-center gap-1 hover:text-pine" aria-label="Carrito">
             <span class="material-symbols-outlined">shopping_bag</span>
             @if (carrito.cantidad() > 0) {
@@ -49,6 +66,8 @@ import { Logo } from '../logo/logo';
             <a routerLink="/tienda" [queryParams]="{ categoria: c }">{{ c }}</a>
           }
           <a href="https://www.instagram.com/mimi_modaycomplementos/" target="_blank" rel="noopener">Instagram</a>
+          <a href="https://www.tiktok.com/@mimi_modaycomplementos" target="_blank" rel="noopener">TikTok</a>
+          <a [href]="mapa" target="_blank" rel="noopener">Cómo llegar</a>
         </nav>
       }
     </header>
@@ -57,7 +76,9 @@ import { Logo } from '../logo/logo';
 export class Header {
   carrito = inject(CarritoService);
   menuAbierto = signal(false);
-  categorias = ['Ropa', 'Abrigos y chaquetas', 'Pijamas', 'Calzado', 'Bolsos', 'MiMi Kids'];
+  // Cambia esto por la dirección exacta de la tienda cuando la tengas
+  mapa = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('MiMi moda y complementos');
+  categorias = ['Ropa', 'Conjuntos', 'Abrigos y chaquetas', 'Calzado', 'Bolsos', 'MiMi Kids'];
 
   constructor(router: Router) {
     router.events.subscribe(e => {

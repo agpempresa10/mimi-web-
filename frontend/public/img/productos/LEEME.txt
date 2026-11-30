@@ -1,0 +1,2 @@
+Fotos de productos: <número del producto>.jpg (mejor en vertical 3:4).
+Sustituye por las originales cuando las tengas, con el mismo nombre.
