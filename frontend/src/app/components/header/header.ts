@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { RouterLink, Router, NavigationEnd } from '@angular/router';
 import { CarritoService } from '../../services/carrito.service';
 import { Logo } from '../logo/logo';
@@ -8,23 +8,24 @@ import { Logo } from '../logo/logo';
   imports: [RouterLink, Logo],
   template: `
     <div class="bg-pine text-white text-center text-[11px] sm:text-xs tracking-wider sm:tracking-widest uppercase py-2 px-3">
-      Envíos 24/48 h a península · 4,95 €
+      Envíos 24/48 h a península · Pago 100% seguro
     </div>
     <header class="sticky top-0 z-40 bg-paper/95 backdrop-blur border-b border-stone">
       <div class="max-w-7xl mx-auto px-5 h-20 flex items-center justify-between">
-        <button class="md:hidden material-symbols-outlined" (click)="menuAbierto.set(!menuAbierto())" aria-label="Menú">
+        <button class="md:hidden material-symbols-outlined w-10 h-10 -ml-2 grid place-items-center" (click)="menuAbierto.set(!menuAbierto())"
+                [attr.aria-label]="menuAbierto() ? 'Cerrar menú' : 'Abrir menú'" [attr.aria-expanded]="menuAbierto()" aria-controls="menu-movil">
           {{ menuAbierto() ? 'close' : 'menu' }}
         </button>
 
-        <nav class="hidden md:flex items-center gap-7 text-sm uppercase tracking-widest">
-          <a routerLink="/tienda" class="hover:text-pine">Novedades</a>
+        <nav class="hidden md:flex items-center gap-7 text-sm uppercase tracking-widest" aria-label="Principal">
+          <a routerLink="/tienda" [queryParams]="{ novedades: 1 }" class="hover:text-pine">Novedades</a>
           <a routerLink="/tienda" [queryParams]="{ categoria: 'Ropa' }" class="hover:text-pine">Ropa</a>
           <a routerLink="/tienda" [queryParams]="{ categoria: 'Conjuntos' }" class="hover:text-pine">Conjuntos</a>
           <a routerLink="/tienda" [queryParams]="{ categoria: 'Calzado' }" class="hover:text-pine">Calzado</a>
           <a routerLink="/tienda" [queryParams]="{ categoria: 'MiMi Kids' }" class="hover:text-pine">MiMi Kids</a>
         </nav>
 
-        <a routerLink="/" class="outline-none focus-visible:ring-2 focus-visible:ring-pine/40 rounded absolute left-1/2 -translate-x-1/2 whitespace-nowrap">
+        <a routerLink="/" aria-label="MiMi moda y complementos, ir al inicio" class="outline-none focus-visible:ring-2 focus-visible:ring-pine/40 rounded absolute left-1/2 -translate-x-1/2 whitespace-nowrap">
           <span class="xl:hidden"><app-logo /></span>
           <span class="hidden xl:inline"><app-logo [completo]="true" /></span>
         </a>
@@ -33,7 +34,7 @@ import { Logo } from '../logo/logo';
           <div class="flex items-center gap-3 sm:gap-4">
             <a [href]="mapa" target="_blank" rel="noopener" aria-label="Cómo llegar" title="Cómo llegar"
                class="hover:text-pine flex">
-              <span class="material-symbols-outlined" style="font-size:24px">location_on</span>
+              <span class="material-symbols-outlined" style="font-size:24px" aria-hidden="true">location_on</span>
             </a>
             <a href="https://www.instagram.com/mimi_modaycomplementos/" target="_blank" rel="noopener"
                aria-label="Instagram" title="Instagram" class="hover:text-pine">
@@ -48,10 +49,11 @@ import { Logo } from '../logo/logo';
               </svg>
             </a>
           </div>
-          <a routerLink="/carrito" class="relative flex items-center gap-1 hover:text-pine" aria-label="Carrito">
-            <span class="material-symbols-outlined">shopping_bag</span>
+          <a routerLink="/carrito" class="relative flex items-center gap-1 hover:text-pine"
+             [attr.aria-label]="'Carrito, ' + carrito.cantidad() + (carrito.cantidad() === 1 ? ' artículo' : ' artículos')">
+            <span class="material-symbols-outlined" aria-hidden="true" [class.animate-bote]="bote()">shopping_bag</span>
             @if (carrito.cantidad() > 0) {
-              <span class="absolute -top-1 -right-2 bg-pine text-white text-[10px] rounded-full w-5 h-5 grid place-items-center">
+              <span class="absolute -top-1 -right-2 bg-pine text-white text-[10px] rounded-full min-w-5 h-5 px-1 grid place-items-center" aria-hidden="true">
                 {{ carrito.cantidad() }}
               </span>
             }
@@ -60,7 +62,8 @@ import { Logo } from '../logo/logo';
       </div>
 
       @if (menuAbierto()) {
-        <nav class="md:hidden border-t border-stone px-5 py-4 flex flex-col gap-4 text-sm uppercase tracking-widest bg-paper">
+        <nav id="menu-movil" class="md:hidden border-t border-stone px-5 py-4 flex flex-col gap-4 text-sm uppercase tracking-widest bg-paper" aria-label="Menú móvil">
+          <a routerLink="/tienda" [queryParams]="{ novedades: 1 }">Novedades</a>
           <a routerLink="/tienda">Todo</a>
           @for (c of categorias; track c) {
             <a routerLink="/tienda" [queryParams]="{ categoria: c }">{{ c }}</a>
@@ -80,9 +83,20 @@ export class Header {
   mapa = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('MiMi moda y complementos');
   categorias = ['Ropa', 'Conjuntos', 'Abrigos y chaquetas', 'Calzado', 'Bolsos', 'MiMi Kids'];
 
+  /** Pequeña animación del icono del carrito al añadir un producto. */
+  bote = signal(false);
+
   constructor(router: Router) {
     router.events.subscribe(e => {
       if (e instanceof NavigationEnd) this.menuAbierto.set(false);
+    });
+    let primera = true;
+    effect(() => {
+      this.carrito.ultimoAnadido();
+      if (primera) { primera = false; return; }
+      this.bote.set(false);
+      requestAnimationFrame(() => this.bote.set(true));
+      setTimeout(() => this.bote.set(false), 700);
     });
   }
 }

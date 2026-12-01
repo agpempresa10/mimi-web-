@@ -25,10 +25,10 @@ import { ProductoCard } from '../../components/producto-card/producto-card';
           <div class="absolute w-[340px] h-[340px] md:w-[460px] md:h-[460px] rounded-full border-2 border-pine/30"></div>
           <div class="absolute w-[300px] h-[300px] md:w-[410px] md:h-[410px] rounded-full overflow-hidden shadow-xl"
                style="background:#fff">
-            <img src="/img/logo-mimi.jpg" alt="MiMi moda y complementos" class="w-full h-full object-cover scale-110">
+            <img src="/img/logo-mimi.jpg" alt="Logo de MiMi moda y complementos" fetchpriority="high" width="410" height="410" class="w-full h-full object-cover scale-110">
           </div>
           @for (f of flores; track $index) {
-            <span class="absolute text-pine/60" [style.left]="f.x" [style.top]="f.y" [style.font-size]="f.s">✿</span>
+            <span class="absolute text-pine/60" aria-hidden="true" [style.left]="f.x" [style.top]="f.y" [style.font-size]="f.s">✿</span>
           }
         </div>
       </div>
@@ -44,11 +44,11 @@ import { ProductoCard } from '../../components/producto-card/producto-card';
              class="group relative aspect-[4/3] overflow-hidden rounded-2xl flex items-end p-5"
              [style.background]="'linear-gradient(160deg,' + c.a + ',' + c.b + ')'">
             @if (c.img) {
-              <img [src]="c.img" [alt]="c.nombre" loading="lazy"
+              <img [src]="c.img" alt="" loading="lazy" decoding="async"
                    class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
               <span class="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent"></span>
             } @else {
-              <span class="material-symbols-outlined absolute right-4 top-4 text-white/70 transition-transform group-hover:scale-125" style="font-size:44px">{{ c.icono }}</span>
+              <span aria-hidden="true" class="material-symbols-outlined absolute right-4 top-4 text-white/70 transition-transform group-hover:scale-125" style="font-size:44px">{{ c.icono }}</span>
             }
             <span class="relative font-display text-2xl text-white drop-shadow">{{ c.nombre }}</span>
           </a>
@@ -71,7 +71,7 @@ import { ProductoCard } from '../../components/producto-card/producto-card';
         }
       </div>
       @if (error()) {
-        <p class="text-center text-ink-soft mt-8">No se pudo cargar el catálogo. ¿Está arrancado el backend (puerto 8090)?</p>
+        <p class="text-center text-ink-soft mt-8" role="alert">No se pudo cargar el catálogo. Comprueba tu conexión y recarga la página.</p>
       }
     </section>
 
@@ -84,9 +84,10 @@ import { ProductoCard } from '../../components/producto-card/producto-card';
           <p class="mt-4 text-ink-soft max-w-md">Pijamas, sudaderas, conjuntos y zapatitos. Cómodos, bonitos y listos para jugar.</p>
           <a routerLink="/tienda" [queryParams]="{ categoria: 'MiMi Kids' }" class="btn btn-dark mt-8">Ver MiMi Kids</a>
         </div>
-        <div class="relative min-h-[240px] grid place-items-center">
-          <span class="material-symbols-outlined text-sage/70" style="font-size:160px; font-variation-settings:'wght' 150">child_care</span>
-        </div>
+        <a routerLink="/tienda" [queryParams]="{ categoria: 'MiMi Kids' }" class="group relative min-h-[280px] overflow-hidden" aria-label="Ver MiMi Kids">
+          <img src="/img/productos/13.jpg" alt="" loading="lazy" decoding="async"
+               class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+        </a>
       </div>
     </section>
 
@@ -94,7 +95,7 @@ import { ProductoCard } from '../../components/producto-card/producto-card';
     <section class="max-w-7xl mx-auto px-5 mt-24 grid sm:grid-cols-3 gap-8 text-center">
       @for (v of valores; track v.titulo) {
         <div>
-          <span class="material-symbols-outlined text-pine" style="font-size:40px">{{ v.icono }}</span>
+          <span class="material-symbols-outlined text-pine" style="font-size:40px" aria-hidden="true">{{ v.icono }}</span>
           <h3 class="mt-3 text-xl">{{ v.titulo }}</h3>
           <p class="mt-2 text-sm text-ink-soft max-w-xs mx-auto">{{ v.texto }}</p>
         </div>
@@ -130,8 +131,8 @@ export class Home implements OnInit {
   ];
 
   valores = [
-    { icono: 'local_shipping', titulo: 'Envíos 24/48 h', texto: 'A toda la península por solo 4,95 €.' },
-    { icono: 'credit_card', titulo: 'Paga como quieras', texto: 'Tarjeta, Bizum o transferencia.' },
+    { icono: 'local_shipping', titulo: 'Envíos 24/48 h', texto: 'A toda la península por solo 4,95 €. Y 14 días para cambios.' },
+    { icono: 'credit_card', titulo: 'Pago 100% seguro', texto: 'Tarjeta, Apple Pay o Google Pay en una pasarela segura.' },
     { icono: 'favorite', titulo: 'Todas las tallas', texto: 'Moda pensada para todos los cuerpos, de la S a la 3XL.' },
   ];
 

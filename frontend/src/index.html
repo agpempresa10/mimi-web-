@@ -5,15 +5,47 @@
   <title>MiMi moda y complementos · Moda para todas las tallas</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="MiMi &amp; MiMi Kids: moda para todas las tallas, calzado, bolsos y ropa infantil. Envíos 24/48 h a península.">
+  <meta name="description" content="MiMi &amp; MiMi Kids: moda para todas las tallas, calzado, bolsos y ropa infantil. Envíos 24/48 h a península y pago seguro.">
   <meta name="theme-color" content="#fdf7f5">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="apple-touch-icon" href="img/logo-mimi.jpg">
+
+  <!-- Vista previa al compartir en WhatsApp, Instagram, Facebook... -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:site_name" content="MiMi moda y complementos">
+  <meta property="og:title" content="MiMi moda y complementos · Moda para todas las tallas">
+  <meta property="og:description" content="Ropa, calzado, bolsos y MiMi Kids. Envíos 24/48 h a península.">
+  <meta property="og:image" content="img/escaparate.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=Playfair+Display:ital,wght@0,400..700;1,400..600&family=Dancing+Script:wght@500..700&display=swap" rel="stylesheet"/>
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+  <!-- Solo se descargan los iconos que usa la web (si añades uno nuevo, añádelo a icon_names en orden alfabético) -->
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=apparel,chat,check,checkroom,child_care,close,credit_card,dry_cleaning,error,favorite,hourglass_top,local_shipping,location_on,lock,menu,search,shopping_bag,steps,undo&display=block" rel="stylesheet"/>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ClothingStore",
+    "name": "MiMi moda y complementos",
+    "description": "Moda para todas las tallas, calzado, bolsos y ropa infantil (MiMi Kids).",
+    "image": "/img/escaparate.jpg",
+    "logo": "/img/logo-mimi.jpg",
+    "sameAs": [
+      "https://www.instagram.com/mimi_modaycomplementos/",
+      "https://www.tiktok.com/@mimi_modaycomplementos"
+    ],
+    "currenciesAccepted": "EUR",
+    "paymentAccepted": "Tarjeta, Apple Pay, Google Pay"
+  }
+  </script>
 </head>
 <body class="bg-paper font-sans text-ink antialiased">
   <app-root></app-root>
+  <noscript>
+    <p style="padding:2rem;text-align:center;font-family:sans-serif">Activa JavaScript para comprar en MiMi moda y complementos.</p>
+  </noscript>
 </body>
 </html>

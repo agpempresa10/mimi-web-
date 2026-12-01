@@ -12,13 +12,30 @@
 	<artifactId>tienda-backend</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>tienda-backend</name>
+	<description>API de la tienda MiMi moda y complementos</description>
 	<properties>
 		<java.version>21</java.version>
+		<stripe.version>29.2.0</stripe.version>
 	</properties>
 	<dependencies>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-web</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-validation</artifactId>
+		</dependency>
+		<!-- Pasarela de pago -->
+		<dependency>
+			<groupId>com.stripe</groupId>
+			<artifactId>stripe-java</artifactId>
+			<version>${stripe.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
 		</dependency>
 	</dependencies>
 	<build>

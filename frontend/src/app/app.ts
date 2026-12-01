@@ -7,8 +7,11 @@ import { Footer } from './components/footer/footer';
   selector: 'app-root',
   imports: [RouterOutlet, Header, Footer],
   template: `
+    <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-white focus:px-4 focus:py-2 focus:rounded-full focus:shadow">
+      Saltar al contenido
+    </a>
     <app-header />
-    <main class="min-h-[70vh]"><router-outlet /></main>
+    <main id="contenido" class="min-h-[70vh]" tabindex="-1"><router-outlet /></main>
     <app-footer />
   `
 })
