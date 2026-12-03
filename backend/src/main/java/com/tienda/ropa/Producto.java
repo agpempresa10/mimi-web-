@@ -16,7 +16,8 @@ public record Producto(
         String tonoA,
         String tonoB,
         String imagen,
-        String tipo) {
+        String tipo,
+        int stock) {
 
     public record Color(String nombre, String hex) {}
 }

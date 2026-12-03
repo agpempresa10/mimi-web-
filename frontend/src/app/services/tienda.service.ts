@@ -20,6 +20,7 @@ export interface Producto {
   tonoB: string;
   imagen: string | null;
   tipo: string | null;
+  stock: number;
 }
 
 export interface TiendaInfo {
@@ -30,6 +31,11 @@ export interface TiendaInfo {
   telefono: string;
   envioGratisDesde: number;
   categorias: string[];
+}
+
+/** % de descuento redondeado, o 0 si no tiene precio anterior */
+export function descuento(p: Producto): number {
+  return p.precioAntes ? Math.round((1 - p.precio / p.precioAntes) * 100) : 0;
 }
 
 @Injectable({ providedIn: 'root' })

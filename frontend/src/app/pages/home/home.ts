@@ -35,13 +35,13 @@ import { ProductoCard } from '../../components/producto-card/producto-card';
     </section>
 
     <!-- Categorías -->
-    <section class="max-w-7xl mx-auto px-5 mt-20">
+    <section class="max-w-[1600px] mx-auto px-4 lg:px-10 mt-20">
       <p class="font-script text-2xl text-pine text-center">Encuentra lo tuyo</p>
       <h2 class="text-3xl sm:text-4xl text-center mt-1">Compra por categoría</h2>
-      <div class="mt-10 grid grid-cols-2 md:grid-cols-3 gap-4">
+      <div class="mt-10 grid grid-cols-2 md:grid-cols-3 gap-1">
         @for (c of categorias; track c.nombre) {
           <a routerLink="/tienda" [queryParams]="{ categoria: c.nombre }"
-             class="group relative aspect-[4/3] overflow-hidden rounded-2xl flex items-end p-5"
+             class="group relative aspect-[4/5] md:aspect-[4/3] overflow-hidden flex items-end p-5"
              [style.background]="'linear-gradient(160deg,' + c.a + ',' + c.b + ')'">
             @if (c.img) {
               <img [src]="c.img" [alt]="c.nombre" loading="lazy"
@@ -50,30 +50,39 @@ import { ProductoCard } from '../../components/producto-card/producto-card';
             } @else {
               <span class="material-symbols-outlined absolute right-4 top-4 text-white/70 transition-transform group-hover:scale-125" style="font-size:44px">{{ c.icono }}</span>
             }
-            <span class="relative font-display text-2xl text-white drop-shadow">{{ c.nombre }}</span>
+            <span class="relative font-display text-2xl sm:text-3xl text-white uppercase tracking-wide drop-shadow">{{ c.nombre }}</span>
           </a>
         }
       </div>
     </section>
 
-    <!-- Destacados -->
-    <section class="max-w-7xl mx-auto px-5 mt-24">
-      <div class="flex items-end justify-between">
-        <div>
-          <p class="font-script text-2xl text-pine">Recién llegado a la tienda</p>
-          <h2 class="text-3xl sm:text-4xl mt-1">Nuestros favoritos</h2>
-        </div>
-        <a routerLink="/tienda" class="text-sm uppercase tracking-widest underline underline-offset-4 hover:text-pine">Ver todo</a>
+    <!-- Novedades -->
+    <section class="mt-24">
+      <div class="max-w-[1600px] mx-auto px-4 lg:px-10 flex items-end justify-between mb-8">
+        <h2 class="text-3xl sm:text-4xl uppercase">Novedades para ti</h2>
+        <a routerLink="/tienda" [queryParams]="{ novedades: 1 }" class="text-xs uppercase tracking-[0.2em] underline underline-offset-4 hover:text-pine">Ver todo</a>
       </div>
-      <div class="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-10">
-        @for (p of destacados(); track p.id) {
-          <app-producto-card [producto]="p" />
-        }
+      <div class="grid grid-cols-2 md:grid-cols-4">
+        @for (p of novedades(); track p.id) { <app-producto-card [producto]="p" /> }
       </div>
       @if (error()) {
         <p class="text-center text-ink-soft mt-8">No se pudo cargar el catálogo. ¿Está arrancado el backend (puerto 8090)?</p>
       }
     </section>
+
+    <!-- Ofertas -->
+    @if (ofertas().length) {
+      <section class="mt-24">
+        <a routerLink="/tienda" [queryParams]="{ ofertas: 1 }" class="block bg-ink text-white text-center py-10 px-4">
+          <p class="text-[11px] tracking-[0.3em] uppercase text-white/70">Solo por tiempo limitado</p>
+          <h2 class="mt-2 text-4xl sm:text-5xl uppercase">Descuentos hasta 20%</h2>
+          <p class="mt-4 text-xs tracking-[0.2em] uppercase underline underline-offset-4">Ver ofertas</p>
+        </a>
+        <div class="grid grid-cols-2 md:grid-cols-4">
+          @for (p of ofertas(); track p.id) { <app-producto-card [producto]="p" /> }
+        </div>
+      </section>
+    }
 
     <!-- MiMi Kids -->
     <section class="max-w-7xl mx-auto px-5 mt-24">
@@ -112,7 +121,8 @@ import { ProductoCard } from '../../components/producto-card/producto-card';
 })
 export class Home implements OnInit {
   private tienda = inject(TiendaService);
-  destacados = signal<Producto[]>([]);
+  novedades = signal<Producto[]>([]);
+  ofertas = signal<Producto[]>([]);
   error = signal(false);
 
   flores = [
@@ -136,8 +146,11 @@ export class Home implements OnInit {
   ];
 
   ngOnInit() {
-    this.tienda.productos(undefined, true).subscribe({
-      next: p => this.destacados.set(p.slice(0, 4)),
+    this.tienda.productos().subscribe({
+      next: p => {
+        this.novedades.set(p.filter(x => x.nuevo && !x.precioAntes).slice(0, 8));
+        this.ofertas.set(p.filter(x => x.precioAntes).slice(0, 4));
+      },
       error: () => this.error.set(true),
     });
   }

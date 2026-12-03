@@ -1,70 +1,202 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { Producto, TiendaService } from '../../services/tienda.service';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Producto, TiendaService, descuento } from '../../services/tienda.service';
 import { ProductoCard } from '../../components/producto-card/producto-card';
+
+type Orden = 'recomendados' | 'novedades' | 'precio-asc' | 'precio-desc' | 'descuento';
+type RangoPrecio = 'todos' | 'menos25' | '25a40' | 'mas40';
 
 @Component({
   selector: 'app-tienda',
   imports: [RouterLink, ProductoCard],
   template: `
-    <section class="max-w-7xl mx-auto px-5 pt-12">
-      <h1 class="text-4xl sm:text-5xl text-center">{{ categoria() || 'Toda la tienda' }}</h1>
+    <section class="pt-10 sm:pt-14">
+      <div class="max-w-[1600px] mx-auto px-4 lg:px-10">
+        <h1 class="text-4xl sm:text-5xl uppercase">{{ titulo() }}</h1>
 
-      <div class="mt-8 flex flex-wrap justify-center gap-2">
-        <a routerLink="/tienda" class="px-4 py-2 rounded-full text-xs uppercase tracking-widest border transition"
-           [class]="!categoria() ? 'bg-pine text-white border-pine' : 'border-ink/30 hover:border-ink'">Todo</a>
-        @for (c of categorias; track c) {
-          <a routerLink="/tienda" [queryParams]="{ categoria: c }" class="px-4 py-2 rounded-full text-xs uppercase tracking-widest border transition"
-             [class]="categoria() === c ? 'bg-pine text-white border-pine' : 'border-ink/30 hover:border-ink'">{{ c }}</a>
+        @if (categoria() === 'Calzado' && tipos().length > 1) {
+          <div class="mt-6 flex flex-wrap gap-2">
+            <a routerLink="/tienda" [queryParams]="{ categoria: 'Calzado' }"
+               class="px-4 py-1.5 text-xs uppercase tracking-widest border transition"
+               [class]="!tipo() ? 'bg-ink text-white border-ink' : 'border-ink/25 hover:border-ink'">Todo calzado</a>
+            @for (t of tipos(); track t) {
+              <a routerLink="/tienda" [queryParams]="{ categoria: 'Calzado', tipo: t }"
+                 class="px-4 py-1.5 text-xs uppercase tracking-widest border transition"
+                 [class]="tipo() === t ? 'bg-ink text-white border-ink' : 'border-ink/25 hover:border-ink'">{{ t }}</a>
+            }
+          </div>
         }
+
+        <!-- Barra de filtros -->
+        <div class="mt-8 mb-6 flex flex-wrap items-center justify-between gap-4 text-sm">
+          <div class="flex items-center gap-6">
+            <div class="relative filtro">
+              <button (click)="abrir('disp')" class="flex items-center gap-1">
+                Disponibilidad <span class="material-symbols-outlined" style="font-size:18px">expand_more</span>
+              </button>
+              @if (abierto() === 'disp') {
+                <div class="absolute z-20 mt-2 w-56 bg-white border border-stone shadow-lg p-4 space-y-3">
+                  <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" class="text-pine focus:ring-pine" [checked]="soloPocas()" (change)="soloPocas.set(!soloPocas())">
+                    Últimas unidades
+                  </label>
+                </div>
+              }
+            </div>
+            <div class="relative filtro">
+              <button (click)="abrir('precio')" class="flex items-center gap-1">
+                Precio <span class="material-symbols-outlined" style="font-size:18px">expand_more</span>
+              </button>
+              @if (abierto() === 'precio') {
+                <div class="absolute z-20 mt-2 w-56 bg-white border border-stone shadow-lg p-4 space-y-3">
+                  @for (r of rangos; track r.id) {
+                    <label class="flex items-center gap-2 cursor-pointer">
+                      <input type="radio" name="precio" class="text-pine focus:ring-pine" [checked]="rango() === r.id" (change)="rango.set(r.id)">
+                      {{ r.texto }}
+                    </label>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="flex items-center gap-5">
+            <span class="text-ink-soft">{{ visibles().length }} artículos</span>
+            <label class="flex items-center gap-1">
+              <span class="sr-only">Ordenar</span>
+              <select [value]="orden()" (change)="orden.set($any($event.target).value)"
+                      class="border-0 bg-transparent text-sm pr-8 pl-0 py-0 focus:ring-0 cursor-pointer">
+                <option value="recomendados">Ordenar</option>
+                <option value="novedades">Novedades</option>
+                <option value="precio-asc">Precio: menor a mayor</option>
+                <option value="precio-desc">Precio: mayor a menor</option>
+                <option value="descuento">Mayor descuento</option>
+              </select>
+            </label>
+            <div class="hidden md:flex items-center gap-1">
+              <button (click)="cols.set(2)" aria-label="Vista grande"
+                      class="w-9 h-9 grid place-items-center" [class.bg-stone]="cols() === 2">
+                <span class="material-symbols-outlined" style="font-size:20px">grid_view</span>
+              </button>
+              <button (click)="cols.set(4)" aria-label="Vista compacta"
+                      class="w-9 h-9 grid place-items-center" [class.bg-stone]="cols() === 4">
+                <span class="material-symbols-outlined" style="font-size:20px">apps</span>
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
 
-      @if (categoria() === 'Calzado' && tipos().length > 1) {
-        <div class="mt-5 flex flex-wrap justify-center gap-2">
-          <button (click)="tipo.set(null)" class="px-3 py-1.5 rounded-full text-xs border transition"
-                  [class]="!tipo() ? 'bg-ink text-white border-ink' : 'border-ink/25 hover:border-ink'">Todo {{ categoria()?.toLowerCase() }}</button>
-          @for (t of tipos(); track t) {
-            <button (click)="tipo.set(t)" class="px-3 py-1.5 rounded-full text-xs border transition"
-                    [class]="tipo() === t ? 'bg-ink text-white border-ink' : 'border-ink/25 hover:border-ink'">{{ t }}</button>
-          }
-        </div>
-      }
-
-      <p class="mt-10 text-sm text-ink-soft">{{ visibles().length }} productos</p>
-      <div class="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-10">
+      <!-- Rejilla a todo el ancho -->
+      <div class="grid" [class]="claseRejilla()">
         @for (p of visibles(); track p.id) {
           <app-producto-card [producto]="p" />
         }
       </div>
+
+      @if (!cargando() && visibles().length === 0 && !error()) {
+        <div class="text-center py-24 text-ink-soft">
+          <p>No hay artículos con estos filtros.</p>
+          <a routerLink="/tienda" class="btn btn-outline mt-6">Ver toda la tienda</a>
+        </div>
+      }
       @if (error()) {
-        <p class="text-center text-ink-soft mt-8">No se pudo cargar el catálogo. ¿Está arrancado el backend (puerto 8090)?</p>
+        <p class="text-center text-ink-soft py-24">No se pudo cargar el catálogo. ¿Está arrancado el backend (puerto 8090)?</p>
       }
     </section>
-  `
+  `,
+  host: { '(document:click)': 'cerrarFuera($event)' }
 })
 export class Tienda implements OnInit {
   private tienda = inject(TiendaService);
   private route = inject(ActivatedRoute);
 
-  categorias = ['Ropa', 'Conjuntos', 'Abrigos y chaquetas', 'Calzado', 'Bolsos', 'MiMi Kids'];
-  categoria = signal<string | null>(null);
-  productos = signal<Producto[]>([]);
+  todos = signal<Producto[]>([]);
+  cargando = signal(true);
   error = signal(false);
+
+  categoria = signal<string | null>(null);
   tipo = signal<string | null>(null);
-  // Tipos dentro de la categoría (p. ej. en Calzado: Botas, Bailarinas)
-  tipos = computed(() => [...new Set(this.productos().map(p => p.tipo).filter((t): t is string => !!t))]);
-  visibles = computed(() => this.productos().filter(p => !this.tipo() || p.tipo === this.tipo()));
+  novedades = signal(false);
+  ofertas = signal(false);
+  q = signal('');
+
+  soloPocas = signal(false);
+  rango = signal<RangoPrecio>('todos');
+  orden = signal<Orden>('recomendados');
+  cols = signal<2 | 4>(4);
+  abierto = signal<'disp' | 'precio' | null>(null);
+  claseRejilla = computed(() => (this.cols() === 4 ? 'grid grid-cols-2 md:grid-cols-4' : 'grid grid-cols-2 lg:grid-cols-2'));
+
+  rangos: { id: RangoPrecio; texto: string }[] = [
+    { id: 'todos', texto: 'Todos los precios' },
+    { id: 'menos25', texto: 'Menos de 25 €' },
+    { id: '25a40', texto: 'De 25 € a 40 €' },
+    { id: 'mas40', texto: 'Más de 40 €' },
+  ];
+
+  titulo = computed(() => {
+    if (this.q()) return 'Resultados: "' + this.q() + '"';
+    if (this.ofertas()) return 'Ofertas';
+    if (this.novedades()) return 'Novedades para ti';
+    if (this.tipo()) return this.tipo()!;
+    return this.categoria() ?? 'Toda la tienda';
+  });
+
+  /** productos de la sección (categoría, novedades, ofertas o búsqueda) */
+  private seccion = computed(() => {
+    const q = this.normalizar(this.q());
+    return this.todos().filter(p =>
+      (!this.categoria() || p.categoria === this.categoria()) &&
+      (!this.novedades() || p.nuevo) &&
+      (!this.ofertas() || !!p.precioAntes) &&
+      (!q || this.normalizar(p.nombre + ' ' + p.categoria + ' ' + (p.tipo ?? '') + ' ' + p.descripcion).includes(q)));
+  });
+
+  tipos = computed(() => [...new Set(this.seccion().map(p => p.tipo).filter((t): t is string => !!t))].sort());
+
+  visibles = computed(() => {
+    const r = this.rango();
+    const lista = this.seccion().filter(p =>
+      (!this.tipo() || p.tipo === this.tipo()) &&
+      (!this.soloPocas() || p.stock <= 3) &&
+      (r === 'todos' || (r === 'menos25' && p.precio < 25) || (r === '25a40' && p.precio >= 25 && p.precio <= 40) || (r === 'mas40' && p.precio > 40)));
+    switch (this.orden()) {
+      case 'novedades': return [...lista].sort((a, b) => Number(b.nuevo) - Number(a.nuevo) || b.id - a.id);
+      case 'precio-asc': return [...lista].sort((a, b) => a.precio - b.precio);
+      case 'precio-desc': return [...lista].sort((a, b) => b.precio - a.precio);
+      case 'descuento': return [...lista].sort((a, b) => descuento(b) - descuento(a));
+      default: return lista;
+    }
+  });
 
   ngOnInit() {
-    this.route.queryParamMap.subscribe(q => {
-      const c = q.get('categoria');
-      this.categoria.set(c);
-      this.tipo.set(q.get('tipo'));
-      this.error.set(false);
-      this.tienda.productos(c ?? undefined).subscribe({
-        next: p => this.productos.set(p),
-        error: () => this.error.set(true),
-      });
+    this.tienda.productos().subscribe({
+      next: p => { this.todos.set(p); this.cargando.set(false); },
+      error: () => { this.error.set(true); this.cargando.set(false); },
     });
+    this.route.queryParamMap.subscribe(q => {
+      this.categoria.set(q.get('categoria'));
+      this.tipo.set(q.get('tipo'));
+      this.novedades.set(!!q.get('novedades'));
+      this.ofertas.set(!!q.get('ofertas'));
+      this.q.set(q.get('q') ?? '');
+      this.soloPocas.set(false);
+      this.rango.set('todos');
+      this.abierto.set(null);
+    });
+  }
+
+  abrir(cual: 'disp' | 'precio') {
+    this.abierto.update(a => (a === cual ? null : cual));
+  }
+
+  cerrarFuera(e: Event) {
+    const el = e.target as HTMLElement;
+    if (!el.closest('.filtro')) this.abierto.set(null);
+  }
+
+  private normalizar(t: string) {
+    return t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
   }
 }

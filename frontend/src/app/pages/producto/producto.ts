@@ -1,7 +1,9 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CurrencyPipe } from '@angular/common';
-import { Color, Producto, TiendaService } from '../../services/tienda.service';
+import { Color, Producto, TiendaService, descuento } from '../../services/tienda.service';
+import { FavoritosService } from '../../services/favoritos.service';
+import { enlaceContacto, hayWhatsapp } from '../../services/contacto';
 import { CarritoService } from '../../services/carrito.service';
 
 @Component({
@@ -32,8 +34,14 @@ import { CarritoService } from '../../services/carrito.service';
               <span [class.text-clay]="p.precioAntes">{{ p.precio | currency: 'EUR' : 'symbol' : '1.2-2' }}</span>
               @if (p.precioAntes) {
                 <span class="ml-3 text-base text-ink-soft line-through">{{ p.precioAntes | currency: 'EUR' : 'symbol' : '1.2-2' }}</span>
+                <span class="ml-3 align-middle bg-ink text-white text-[11px] tracking-[0.15em] uppercase px-2.5 py-1">-{{ dto(p) }}%</span>
               }
             </p>
+            @if (p.stock <= 3) {
+              <p class="mt-3 text-xs uppercase tracking-[0.18em] text-ink">● Últimas unidades</p>
+            } @else if (p.stock < 10) {
+              <p class="mt-3 text-xs uppercase tracking-[0.18em] text-wine">● Quedan menos de 10 unidades</p>
+            }
             <p class="mt-6 text-ink-soft max-w-lg">{{ p.descripcion }}</p>
 
             <p class="mt-8 text-xs uppercase tracking-widest">Color: <span class="text-ink-soft">{{ color()?.nombre }}</span></p>
@@ -57,10 +65,18 @@ import { CarritoService } from '../../services/carrito.service';
               <p class="mt-2 text-sm text-clay">Elige una talla para continuar.</p>
             }
 
-            <button (click)="anadir(p)" class="btn btn-dark w-full mt-8">Añadir al carrito</button>
+            <div class="mt-8 flex gap-3">
+              <button (click)="anadir(p)" class="btn btn-dark flex-1">Añadir a la bolsa</button>
+              <button (click)="favs.alternar(p.id)" class="w-12 h-12 border border-pine rounded-full grid place-items-center text-pine" aria-label="Favorito">
+                <span class="material-symbols-outlined" [style.font-variation-settings]="favs.es(p.id) ? lleno : vacio">favorite</span>
+              </button>
+            </div>
+            <a [href]="preguntar(p)" target="_blank" rel="noopener" class="btn btn-outline w-full mt-3">
+              {{ whatsapp ? 'Preguntar por WhatsApp' : 'Preguntar por Instagram' }}
+            </a>
             @if (anadido()) {
-              <p class="mt-3 text-sm text-pine">Añadido al carrito ·
-                <a routerLink="/carrito" class="underline">Ver carrito</a></p>
+              <p class="mt-3 text-sm text-pine">Añadido a la bolsa ·
+                <a routerLink="/carrito" class="underline">Ver bolsa</a></p>
             }
 
             <ul class="mt-10 text-sm text-ink-soft space-y-2 border-t border-stone pt-6">
@@ -80,6 +96,15 @@ export class ProductoPage implements OnInit {
   private tienda = inject(TiendaService);
   private route = inject(ActivatedRoute);
   private carrito = inject(CarritoService);
+  favs = inject(FavoritosService);
+  whatsapp = hayWhatsapp;
+  lleno = "'FILL' 1";
+  vacio = "'FILL' 0";
+  dto = descuento;
+
+  preguntar(p: Producto) {
+    return enlaceContacto('Hola, estoy interesada en este producto: ' + p.nombre + ' ' + location.origin + '/producto/' + p.id);
+  }
 
   producto = signal<Producto | null>(null);
   noExiste = signal(false);
