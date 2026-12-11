@@ -3,7 +3,9 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { MARCA } from '../../services/titulo.strategy';
 import { enlaceContacto } from '../../services/contacto';
-import { Producto, TiendaService, descuento } from '../../services/tienda.service';
+import { Producto, TIPOS_CALZADO, TIPOS_KIDS, TIPOS_ROPA, TiendaService, descuento } from '../../services/tienda.service';
+
+const SUBCATEGORIAS: Record<string, string[]> = { 'Ropa': TIPOS_ROPA, 'Calzado': TIPOS_CALZADO, 'MiMi Kids': TIPOS_KIDS };
 import { ProductoCard } from '../../components/producto-card/producto-card';
 
 type Orden = 'recomendados' | 'novedades' | 'precio-asc' | 'precio-desc' | 'descuento';
@@ -105,7 +107,7 @@ type RangoPrecio = 'todos' | 'menos25' | '25a40' | 'mas40';
 
       @if (!cargando() && visibles().length === 0 && !error()) {
         <div class="text-center py-24 px-5 text-ink-soft">
-          @if (seccion().length === 0 && categoria() && !q()) {
+          @if (vacia() && categoria() && !q()) {
             <p class="font-script text-3xl text-pine">Muy pronto</p>
             <p class="mt-2">Estamos preparando esta sección. Mientras tanto, pregúntanos por WhatsApp o pásate por la tienda.</p>
             <div class="mt-6 flex flex-wrap justify-center gap-3">
@@ -159,7 +161,7 @@ export class Tienda implements OnInit {
     if (this.q()) return 'Resultados: "' + this.q() + '"';
     if (this.ofertas()) return 'Ofertas';
     if (this.novedades()) return 'Novedades para ti';
-    if (this.tipo()) return this.tipo()!;
+    if (this.tipo()) return this.categoria() === 'MiMi Kids' ? 'MiMi Kids · ' + this.tipo() : this.tipo()!;
     return this.categoria() ?? 'Toda la tienda';
   });
 
@@ -173,7 +175,15 @@ export class Tienda implements OnInit {
       (!q || this.normalizar(p.nombre + ' ' + p.categoria + ' ' + (p.tipo ?? '') + ' ' + p.descripcion).includes(q)));
   });
 
-  tipos = computed(() => [...new Set(this.seccion().map(p => p.tipo).filter((t): t is string => !!t))].sort());
+  /** Subcategorías: las fijas de cada categoría (aunque aún no tengan productos) más las que aparezcan en el catálogo. */
+  tipos = computed(() => {
+    const fijas = SUBCATEGORIAS[this.categoria() ?? ''] ?? [];
+    const delCatalogo = this.seccion().map(p => p.tipo).filter((t): t is string => !!t && !fijas.includes(t)).sort();
+    return [...fijas, ...delCatalogo];
+  });
+
+  /** La categoría o subcategoría elegida todavía no tiene ningún producto. */
+  vacia = computed(() => this.seccion().filter(p => !this.tipo() || p.tipo === this.tipo()).length === 0);
 
   visibles = computed(() => {
     const r = this.rango();

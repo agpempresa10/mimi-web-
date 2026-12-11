@@ -153,7 +153,7 @@ import { ProductoCard } from '../../components/producto-card/producto-card';
     <!-- Instagram -->
     <section class="max-w-3xl mx-auto px-5 mt-24 text-center">
       <p class="font-script text-3xl text-pine">Síguenos</p>
-      <h2 class="text-3xl sm:text-4xl mt-1">&#64;mimi_modaycomplementos</h2>
+      <h2 class="text-[22px] sm:text-4xl mt-1 break-words">&#64;mimi_modaycomplementos</h2>
       <p class="mt-4 text-ink-soft">Cada semana subimos lo nuevo que llega a la tienda. Pregúntanos por privado tallas y disponibilidad.</p>
       <a href="https://www.instagram.com/mimi_modaycomplementos/" target="_blank" rel="noopener" class="btn btn-outline mt-8">Ir a Instagram</a>
     </section>
@@ -174,7 +174,7 @@ export class Home implements OnInit {
   whatsapp = enlaceContacto();
 
   categorias = [
-    { nombre: 'Ropa', params: { categoria: 'Ropa' }, icono: 'checkroom', a: '#f3cdd8', b: '#d98fa7', img: '/img/categorias/ropa.jpg' },
+    { nombre: 'Ropa', params: { categoria: 'Ropa' }, icono: 'checkroom', a: '#f3cdd8', b: '#d98fa7', img: '/img/productos/25.jpg' },
     { nombre: 'Conjuntos', params: { categoria: 'Ropa', tipo: 'Conjuntos' }, icono: 'apparel', a: '#e6d7ee', b: '#b89cc8', img: '/img/productos/23.jpg' },
     { nombre: 'Abrigos y chaquetas', params: { categoria: 'Ropa', tipo: 'Abrigos y chaquetas' }, icono: 'dry_cleaning', a: '#d9c3b5', b: '#a88470', img: '/img/productos/1.jpg' },
     { nombre: 'Calzado', params: { categoria: 'Calzado' }, icono: 'steps', a: '#ecd9c6', b: '#c9a37d', img: '/img/productos/10.jpg' },

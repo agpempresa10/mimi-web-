@@ -47,7 +47,7 @@ import { enlaceContacto } from '../../services/contacto';
     <!-- Dos mundos -->
     <section class="max-w-6xl mx-auto px-5 mt-20 grid sm:grid-cols-2 gap-4">
       <a routerLink="/tienda" [queryParams]="{ categoria: 'Ropa' }" class="group relative aspect-[4/3] overflow-hidden rounded-3xl flex items-end p-6">
-        <img src="/img/categorias/ropa.jpg" alt="" loading="lazy" decoding="async"
+        <img src="/img/productos/25.jpg" alt="" loading="lazy" decoding="async"
              class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
         <span class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent"></span>
         <span class="relative text-white">
