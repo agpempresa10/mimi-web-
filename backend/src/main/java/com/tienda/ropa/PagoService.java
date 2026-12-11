@@ -17,6 +17,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -75,6 +76,8 @@ public class PagoService {
     /** Valida el carrito contra el catálogo y calcula los importes. */
     public Pedido construirPedido(PedidoRequest req) {
         List<Pedido.Linea> lineas = new ArrayList<>();
+        // Unidades pedidas por producto (sumando tallas y colores) para no vender más de lo que hay
+        Map<Integer, Integer> unidades = new HashMap<>();
         for (PedidoRequest.Linea l : req.lineas()) {
             Producto p = Catalogo.buscar(l.productoId())
                     .orElseThrow(() -> new PedidoInvalidoException("Hay un producto en tu carrito que ya no está disponible."));
@@ -84,6 +87,14 @@ public class PagoService {
             boolean colorValido = p.colores().stream().anyMatch(c -> c.nombre().equals(l.color()));
             if (!colorValido) {
                 throw new PedidoInvalidoException("El color " + l.color() + " de «" + p.nombre() + "» ya no está disponible.");
+            }
+            int pedidas = unidades.merge(p.id(), l.cantidad(), Integer::sum);
+            if (p.stock() <= 0) {
+                throw new PedidoInvalidoException("«" + p.nombre() + "» está agotado.");
+            }
+            if (pedidas > p.stock()) {
+                throw new PedidoInvalidoException("Solo quedan " + p.stock() + (p.stock() == 1 ? " unidad" : " unidades")
+                        + " de «" + p.nombre() + "». Ajusta la cantidad en tu bolsa.");
             }
             lineas.add(new Pedido.Linea(p, l.talla(), l.color(), l.cantidad(), euros(p.precio())));
         }

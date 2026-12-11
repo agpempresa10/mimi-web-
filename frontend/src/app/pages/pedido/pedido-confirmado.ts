@@ -57,7 +57,7 @@ import { enlaceContacto } from '../../services/contacto';
           <h1 class="text-4xl mt-4">No encontramos este pago</h1>
           <p class="mt-4 text-ink-soft">Si has pagado y ves este mensaje, no te preocupes: recibirás el recibo por email.
             Si no, puedes volver a tu carrito e intentarlo de nuevo.</p>
-          <a routerLink="/carrito" class="btn btn-dark mt-10">Volver al carrito</a>
+          <a routerLink="/carrito" class="btn btn-dark mt-10">Volver a la bolsa</a>
         }
       }
     </section>

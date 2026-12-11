@@ -46,7 +46,9 @@ import { MARCA } from '../../services/titulo.strategy';
               }
             </p>
             <p class="text-xs text-ink-soft mt-1">IVA incluido</p>
-            @if (p.stock <= 3) {
+            @if (p.stock <= 0) {
+              <p class="mt-3 text-xs uppercase tracking-[0.18em] text-clay">Agotado · pregúntanos por WhatsApp si volverá</p>
+            } @else if (p.stock <= 3) {
               <p class="mt-3 text-xs uppercase tracking-[0.18em] text-ink"><span aria-hidden="true">● </span>Últimas unidades</p>
             } @else if (p.stock < 10) {
               <p class="mt-3 text-xs uppercase tracking-[0.18em] text-wine"><span aria-hidden="true">● </span>Quedan menos de 10 unidades</p>
@@ -81,9 +83,9 @@ import { MARCA } from '../../services/titulo.strategy';
             </fieldset>
 
             <div class="mt-8 flex gap-3">
-              <button (click)="anadir(p)" class="btn btn-dark flex-1">
+              <button (click)="anadir(p)" class="btn btn-dark flex-1 disabled:opacity-50" [disabled]="p.stock <= 0">
                 <span class="material-symbols-outlined" style="font-size:18px" aria-hidden="true">local_mall</span>
-                Añadir a la bolsa
+                {{ p.stock <= 0 ? 'Agotado' : 'Añadir a la bolsa' }}
               </button>
               <button (click)="favs.alternar(p.id)" class="w-12 h-12 shrink-0 border border-pine rounded-full grid place-items-center text-pine"
                       [attr.aria-label]="favs.es(p.id) ? 'Quitar de favoritos' : 'Guardar en favoritos'" [attr.aria-pressed]="favs.es(p.id)">
@@ -94,6 +96,11 @@ import { MARCA } from '../../services/titulo.strategy';
               {{ whatsapp ? 'Preguntar por WhatsApp' : 'Preguntar por Instagram' }}
             </a>
             <div aria-live="polite">
+              @if (sinStock()) {
+                <p class="mt-3 text-sm text-clay" role="alert">
+                  Ya tienes en tu bolsa todas las unidades que quedan ({{ p.stock }}). <a routerLink="/carrito" class="underline">Ver bolsa</a>
+                </p>
+              }
               @if (anadido()) {
                 <div class="mt-3 flex items-center justify-between gap-3 text-sm bg-stone rounded-2xl px-4 py-3">
                   <span class="text-pine-dark">✓ Añadido a la bolsa</span>
@@ -160,6 +167,7 @@ export class ProductoPage implements OnInit {
   talla = signal<string | null>(null);
   faltaTalla = signal(false);
   anadido = signal(false);
+  sinStock = signal(false);
   sinFoto = signal(false);
 
   ngOnInit() {
@@ -171,6 +179,7 @@ export class ProductoPage implements OnInit {
       this.talla.set(null);
       this.faltaTalla.set(false);
       this.anadido.set(false);
+      this.sinStock.set(false);
       this.sinFoto.set(false);
       if (!Number.isInteger(id) || id <= 0) {
         this.noExiste.set(true);
@@ -212,10 +221,11 @@ export class ProductoPage implements OnInit {
       return;
     }
     this.faltaTalla.set(false);
-    this.carrito.anadir({
-      productoId: p.id, nombre: p.nombre, precio: p.precio, imagen: p.imagen,
+    const ok = this.carrito.anadir({
+      productoId: p.id, nombre: p.nombre, precio: p.precio, imagen: p.imagen, stock: p.stock,
       talla, color: color.nombre, colorHex: color.hex, tonoA: p.tonoA, tonoB: p.tonoB,
     });
-    this.anadido.set(true);
+    this.sinStock.set(!ok);
+    this.anadido.set(ok);
   }
 }

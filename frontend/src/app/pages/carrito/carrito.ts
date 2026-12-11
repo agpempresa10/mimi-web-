@@ -50,8 +50,11 @@ import { MetodosPago } from '../../components/metodos-pago/metodos-pago';
                             [disabled]="l.cantidad <= 1" [attr.aria-label]="'Quitar una unidad de ' + l.nombre">−</button>
                     <span class="w-8 text-center" aria-live="polite">{{ l.cantidad }}</span>
                     <button class="w-9 h-9 rounded-full disabled:opacity-30" (click)="carrito.cambiarCantidad(l, 1)"
-                            [disabled]="l.cantidad >= max" [attr.aria-label]="'Añadir una unidad de ' + l.nombre">+</button>
+                            [disabled]="!carrito.puedeSumar(l)" [attr.aria-label]="'Añadir una unidad de ' + l.nombre">+</button>
                   </div>
+                  @if (l.stock !== undefined && carrito.unidadesDe(l.productoId) >= l.stock) {
+                    <p class="mt-2 text-xs text-ink-soft">Solo {{ l.stock === 1 ? 'queda 1 unidad' : 'quedan ' + l.stock + ' unidades' }}</p>
+                  }
                 </div>
                 <div class="text-right text-sm">
                   <p class="font-medium">{{ l.precio * l.cantidad | currency: 'EUR' : 'symbol' : '1.2-2' }}</p>

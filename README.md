@@ -53,8 +53,9 @@ Cómo funciona: el carrito solo manda ids, talla, color y cantidad; el backend r
 - Categorías y subcategorías: en `Catalogo.java` (campos categoría y tipo de cada producto) y en `CATEGORIAS` / `TIPOS_*` de `tienda.service.ts` (menús).
 - Texto de "Sobre nosotras": `frontend/src/app/pages/sobre-nosotras/sobre-nosotras.ts`
 - Logo: `frontend/public/img/logo-mimi.webp` (web), `logo-mimi-grande.jpg` (al compartir enlaces) y `frontend/public/apple-touch-icon.png`
-- Productos (precios, colores, tallas, stock, fotos): `backend/src/main/java/com/tienda/ropa/Catalogo.java`
+- Productos (precios, colores, tallas, stock, fotos): `backend/src/main/java/com/tienda/ropa/Catalogo.java`. **El stock limita las compras**: no se pueden pedir más unidades de un producto (sumando tallas y colores) que las que indica, así que mantenlo al día; con stock 0 sale como agotado.
+- Colores de marca: `frontend/tailwind.config.js` (`pine` es el rosa frambuesa del logo; cumple contraste AA con texto blanco)
 - Fotos: `frontend/public/img/productos/<id>.jpg` (vertical 3:4). Si falta, se ve un degradado.
-- Colores y tipografías: `frontend/tailwind.config.js` y `frontend/src/index.html`
+- Tipografías: `frontend/src/index.html`
 - Textos legales: `frontend/src/app/pages/legal/legal.ts`
 - Iconos: si usas uno nuevo de Material Symbols, añádelo a `icon_names` en `frontend/src/index.html` (en orden alfabético).

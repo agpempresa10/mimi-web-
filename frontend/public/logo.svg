@@ -3,6 +3,6 @@
   <circle cx="110" cy="110" r="90" fill="none" stroke="#f3cdd8" stroke-width="1.5" stroke-dasharray="2 6"/>
   <g fill="#e8a6ba"><circle cx="40" cy="70" r="9"/><circle cx="180" cy="70" r="9"/><circle cx="40" cy="150" r="8"/><circle cx="180" cy="150" r="8"/><circle cx="110" cy="22" r="7"/><circle cx="110" cy="198" r="7"/></g>
   <g fill="#8f9c7f"><ellipse cx="54" cy="60" rx="7" ry="3" transform="rotate(-30 54 60)"/><ellipse cx="166" cy="60" rx="7" ry="3" transform="rotate(30 166 60)"/><ellipse cx="54" cy="160" rx="7" ry="3" transform="rotate(30 54 160)"/><ellipse cx="166" cy="160" rx="7" ry="3" transform="rotate(-30 166 160)"/></g>
-  <text x="110" y="118" text-anchor="middle" font-family="'Dancing Script','Brush Script MT',cursive" font-size="64" font-weight="700" fill="#c2577a">MiMi</text>
+  <text x="110" y="118" text-anchor="middle" font-family="'Dancing Script','Brush Script MT',cursive" font-size="64" font-weight="700" fill="#c02050">MiMi</text>
   <text x="110" y="146" text-anchor="middle" font-family="Inter,Helvetica,Arial,sans-serif" font-size="10" letter-spacing="3" fill="#7a6468">MODA Y COMPLEMENTOS</text>
 </svg>

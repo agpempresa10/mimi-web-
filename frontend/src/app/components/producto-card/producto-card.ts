@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CurrencyPipe } from '@angular/common';
-import { Producto, descuento } from '../../services/tienda.service';
+import { Color, Producto, descuento } from '../../services/tienda.service';
 import { CarritoService } from '../../services/carrito.service';
 import { FavoritosService } from '../../services/favoritos.service';
 
@@ -34,20 +34,40 @@ import { FavoritosService } from '../../services/favoritos.service';
         }
 
         <!-- Añadir rápido -->
-        @if (!eligiendo()) {
-          <button (click)="rapido()" [attr.aria-label]="'Añadir ' + producto().nombre + ' a la bolsa'"
-                  class="absolute right-3 bottom-3 w-11 h-11 rounded-full bg-white shadow grid place-items-center hover:bg-pine hover:text-white transition">
-            <span class="material-symbols-outlined" style="font-size:22px" aria-hidden="true">{{ anadido() ? 'check' : 'local_mall' }}</span>
-          </button>
+        @if (aviso()) {
+          <p class="absolute inset-x-3 bottom-3 bg-white/95 text-xs text-clay px-3 py-2 shadow" role="alert">{{ aviso() }}</p>
+        } @else if (!eligiendo()) {
+          @if (producto().stock > 0) {
+            <button (click)="rapido()" [attr.aria-label]="'Añadir ' + producto().nombre + ' a la bolsa'"
+                    class="absolute right-3 bottom-3 w-11 h-11 rounded-full bg-white shadow grid place-items-center hover:bg-pine hover:text-white transition">
+              <span class="material-symbols-outlined" style="font-size:22px" aria-hidden="true">{{ anadido() ? 'check' : 'local_mall' }}</span>
+            </button>
+          }
         } @else {
-          <div class="absolute inset-x-0 bottom-0 bg-white/95 backdrop-blur p-3">
-            <div class="flex justify-between items-center mb-2">
-              <span class="text-[11px] uppercase tracking-widest">Elige tu talla</span>
-              <button (click)="eligiendo.set(false)" class="material-symbols-outlined text-ink-soft" style="font-size:18px" aria-label="Cerrar">close</button>
+          <div class="absolute inset-x-0 bottom-0 bg-white/95 backdrop-blur p-3" role="group" [attr.aria-label]="'Añadir ' + producto().nombre">
+            <div class="flex justify-between items-center mb-2 gap-2">
+              @if (!color()) {
+                <span class="text-[11px] uppercase tracking-widest">Elige el color</span>
+              } @else {
+                <span class="text-[11px] uppercase tracking-widest truncate">
+                  Elige tu talla
+                  @if (producto().colores.length > 1) {
+                    · <button (click)="color.set(null)" class="normal-case tracking-normal underline" [attr.aria-label]="'Cambiar color (' + color()!.nombre + ')'">{{ color()!.nombre }}</button>
+                  }
+                </span>
+              }
+              <button (click)="cerrar()" class="material-symbols-outlined text-ink-soft shrink-0" style="font-size:18px" aria-label="Cerrar">close</button>
             </div>
             <div class="flex flex-wrap gap-1.5">
-              @for (t of producto().tallas; track t) {
-                <button (click)="anadir(t)" [attr.aria-label]="'Talla ' + t" class="min-w-9 h-9 px-2 border border-ink/25 text-xs hover:bg-ink hover:text-white">{{ t }}</button>
+              @if (!color()) {
+                @for (c of producto().colores; track c.nombre) {
+                  <button (click)="elegirColor(c)" [title]="c.nombre" [attr.aria-label]="c.nombre"
+                          class="w-9 h-9 rounded-full border-2 border-ink/20 hover:border-ink" [style.background]="c.hex"></button>
+                }
+              } @else {
+                @for (t of producto().tallas; track t) {
+                  <button (click)="anadir(t)" [attr.aria-label]="'Talla ' + t" class="min-w-9 h-9 px-2 border border-ink/25 text-xs hover:bg-ink hover:text-white">{{ t }}</button>
+                }
               }
             </div>
           </div>
@@ -55,7 +75,9 @@ import { FavoritosService } from '../../services/favoritos.service';
       </div>
 
       <!-- Franja de stock -->
-      @if (producto().stock <= 3) {
+      @if (producto().stock <= 0) {
+        <div class="bg-stone text-ink text-[10px] tracking-[0.18em] uppercase text-center py-1">Agotado</div>
+      } @else if (producto().stock <= 3) {
         <div class="bg-ink text-white text-[10px] tracking-[0.18em] uppercase text-center py-1"><span aria-hidden="true">● </span>Últimas unidades</div>
       } @else if (producto().stock < 10) {
         <div class="bg-wine text-white text-[10px] tracking-[0.18em] uppercase text-center py-1"><span aria-hidden="true">● </span>Quedan menos de 10 unidades</div>
@@ -99,22 +121,42 @@ export class ProductoCard {
   sinFoto = signal(false);
   eligiendo = signal(false);
   anadido = signal(false);
+  /** Color elegido en el añadido rápido (si el producto tiene varios, se pregunta antes de la talla). */
+  color = signal<Color | null>(null);
+  aviso = signal<string | null>(null);
   dto = computed(() => descuento(this.producto()));
 
   rapido() {
     const p = this.producto();
-    if (p.tallas.length === 1) this.anadir(p.tallas[0]);
+    this.color.set(p.colores.length === 1 ? p.colores[0] : null);
+    if (p.colores.length <= 1 && p.tallas.length === 1) this.anadir(p.tallas[0]);
     else this.eligiendo.set(true);
+  }
+
+  elegirColor(c: Color) {
+    const p = this.producto();
+    this.color.set(c);
+    if (p.tallas.length === 1) this.anadir(p.tallas[0]);
+  }
+
+  cerrar() {
+    this.eligiendo.set(false);
+    this.color.set(null);
   }
 
   anadir(talla: string) {
     const p = this.producto();
-    const c = p.colores[0];
-    this.carrito.anadir({
-      productoId: p.id, nombre: p.nombre, precio: p.precio, imagen: p.imagen, talla,
+    const c = this.color() ?? p.colores[0];
+    const ok = this.carrito.anadir({
+      productoId: p.id, nombre: p.nombre, precio: p.precio, imagen: p.imagen, stock: p.stock, talla,
       color: c?.nombre ?? '', colorHex: c?.hex ?? '#ccc', tonoA: p.tonoA, tonoB: p.tonoB,
     });
-    this.eligiendo.set(false);
+    this.cerrar();
+    if (!ok) {
+      this.aviso.set(`Ya tienes en tu bolsa las ${p.stock} unidades que quedan`);
+      setTimeout(() => this.aviso.set(null), 2500);
+      return;
+    }
     this.anadido.set(true);
     setTimeout(() => this.anadido.set(false), 1500);
   }

@@ -10,6 +10,8 @@ export interface LineaCarrito {
   tonoA: string;
   tonoB: string;
   imagen?: string | null;
+  /** Unidades disponibles del producto (en total, sumando tallas y colores). */
+  stock?: number;
   cantidad: number;
 }
 
@@ -36,17 +38,36 @@ export class CarritoService {
     }
   }
 
-  anadir(nueva: NuevaLinea) {
-    this.lineas.update(ls => {
-      const i = ls.findIndex(l => this.misma(l, nueva));
-      if (i >= 0) return ls.map((l, j) => (j === i ? { ...l, ...nueva, cantidad: Math.min(MAX_UNIDADES, l.cantidad + 1) } : l));
-      return [...ls, { ...nueva, cantidad: 1 }];
-    });
+  /** Unidades de un producto que ya hay en la bolsa (todas sus tallas y colores). */
+  unidadesDe(productoId: number) {
+    return this.lineas().filter(l => l.productoId === productoId).reduce((t, l) => t + l.cantidad, 0);
+  }
+
+  /** ¿Se puede añadir una unidad más de este producto sin pasar del stock? */
+  quedanParaAnadir(productoId: number, stock: number | undefined) {
+    return stock === undefined || this.unidadesDe(productoId) < stock;
+  }
+
+  /** Añade una unidad. Devuelve false si no queda stock para añadirla. */
+  anadir(nueva: NuevaLinea): boolean {
+    if (!this.quedanParaAnadir(nueva.productoId, nueva.stock)) return false;
+    const existente = this.lineas().find(l => this.misma(l, nueva));
+    if (existente && existente.cantidad >= MAX_UNIDADES) return false;
+    this.lineas.update(ls => existente
+      ? ls.map(l => (l === existente ? { ...l, ...nueva, cantidad: l.cantidad + 1 } : l))
+      : [...ls, { ...nueva, cantidad: 1 }]);
     this.ultimoAnadido.update(n => n + 1);
     this.guardar();
+    return true;
+  }
+
+  /** ¿Se puede subir la cantidad de esta línea? (límite por línea y stock del producto) */
+  puedeSumar(linea: LineaCarrito) {
+    return linea.cantidad < MAX_UNIDADES && this.quedanParaAnadir(linea.productoId, linea.stock);
   }
 
   cambiarCantidad(linea: LineaCarrito, delta: number) {
+    if (delta > 0 && !this.puedeSumar(linea)) return;
     this.lineas.update(ls =>
       ls.map(l => (this.misma(l, linea) ? { ...l, cantidad: Math.min(MAX_UNIDADES, Math.max(1, l.cantidad + delta)) } : l)));
     this.guardar();

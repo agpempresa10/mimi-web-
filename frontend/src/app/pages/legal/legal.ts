@@ -53,7 +53,7 @@ export type PaginaLegal = 'envios' | 'condiciones' | 'aviso-legal' | 'privacidad
           <p>Titular: <span [innerHTML]="dato(info().titular, 'nombre del titular')"></span> · NIF: <span [innerHTML]="dato(info().nif, 'NIF')"></span><br>
              Domicilio: <span [innerHTML]="dato(info().direccion, 'dirección')"></span> · Contacto: <span [innerHTML]="contacto()"></span></p>
           <h2>2. Precios</h2>
-          <p>Los precios incluyen IVA. Los gastos de envío se muestran en el carrito antes de pagar.</p>
+          <p>Los precios incluyen IVA. Los gastos de envío se muestran en la bolsa antes de pagar.</p>
           <h2>3. Pedido y pago</h2>
           <p>El pago se hace en la pasarela segura de Stripe con tarjeta, Apple Pay, Google Pay u otros métodos que aparezcan en ella.
              Nunca vemos ni guardamos los datos de tu tarjeta. El pedido se confirma cuando el pago se completa y recibes el recibo por email.</p>
@@ -112,11 +112,13 @@ export type PaginaLegal = 'envios' | 'condiciones' | 'aviso-legal' | 'privacidad
           <p>Esta web <strong>no usa cookies de publicidad ni de analítica</strong>, por eso no te mostramos ningún banner de consentimiento.</p>
           <h2>Qué guardamos en tu navegador</h2>
           <ul>
-            <li><strong>Tu carrito</strong> (almacenamiento local del navegador, clave <code>myc-carrito</code>): es imprescindible para que
-              la tienda funcione y no sale de tu dispositivo hasta que pagas.</li>
+            <li><strong>Tu bolsa de compra y tus favoritos</strong> (almacenamiento local del navegador, claves <code>myc-carrito</code> y <code>myc-favoritos</code>):
+              son imprescindibles para que la tienda funcione y no salen de tu dispositivo hasta que pagas.</li>
+            <li><strong>Tipografías e iconos</strong>: se cargan desde Google Fonts, que recibe la dirección IP de tu navegador para
+              servirlos. No instalan cookies. Más información en <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">policies.google.com/privacy</a>.</li>
             <li><strong>Pasarela de pago</strong>: al pagar, Stripe usa sus propias cookies técnicas para procesar el pago de forma segura y prevenir el fraude.</li>
           </ul>
-          <p>Puedes borrar estos datos cuando quieras desde la configuración de tu navegador (perderás el carrito).</p>
+          <p>Puedes borrar estos datos cuando quieras desde la configuración de tu navegador (perderás la bolsa y los favoritos).</p>
         }
       }
 

@@ -11,7 +11,7 @@ import { Component, input } from '@angular/core';
       }
     </div>
     <p class="mt-2 text-[11px] flex items-center gap-1" [class.justify-center]="centrado()"
-       [class]="claro() ? 'text-white/70' : 'text-ink-soft'">
+       [class]="claro() ? 'text-white/85' : 'text-ink-soft'">
       <span class="material-symbols-outlined" style="font-size:14px" aria-hidden="true">lock</span>
       Pago 100% seguro con Stripe
     </p>
