@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Producto, TiendaService } from '../../services/tienda.service';
+import { Producto, TIENDA_FISICA, TiendaService } from '../../services/tienda.service';
+import { enlaceContacto } from '../../services/contacto';
 import { ProductoCard } from '../../components/producto-card/producto-card';
 
 @Component({
@@ -13,19 +14,19 @@ import { ProductoCard } from '../../components/producto-card/producto-card';
         <div>
           <p class="font-script text-3xl text-pine">MiMi &amp; MiMi Kids</p>
           <h1 class="mt-3 text-5xl sm:text-6xl lg:text-7xl leading-[1.05]">
-            Moda para<br><em class="text-pine">todas las tallas</em>
+            Moda para cada etapa,<br><em class="text-pine">estilo para cada historia</em>
           </h1>
-          <p class="mt-6 max-w-md text-ink-soft">Ropa, calzado, bolsos y complementos para ti, y ropita para los peques. Te lo enviamos a casa en 24/48 horas.</p>
+          <p class="mt-6 max-w-md text-ink-soft">Moda de mujer, calzado, bolsos y complementos, y MiMi Kids para los peques desde sus primeros meses hasta los 14 años. Te lo enviamos a casa en 24/48 horas.</p>
           <div class="mt-9 flex flex-wrap gap-4">
-            <a routerLink="/tienda" class="btn btn-dark">Ver novedades</a>
+            <a routerLink="/tienda" [queryParams]="{ novedades: 1 }" class="btn btn-dark">Ver novedades</a>
             <a routerLink="/tienda" [queryParams]="{ categoria: 'MiMi Kids' }" class="btn btn-outline">MiMi Kids</a>
           </div>
         </div>
         <div class="relative h-[400px] md:h-[540px] grid place-items-center">
           <div class="absolute w-[340px] h-[340px] md:w-[460px] md:h-[460px] rounded-full border-2 border-pine/30"></div>
-          <div class="absolute w-[300px] h-[300px] md:w-[410px] md:h-[410px] rounded-full overflow-hidden shadow-xl"
-               style="background:#fff">
-            <img src="/img/logo-mimi.jpg" alt="Logo de MiMi moda y complementos" fetchpriority="high" width="410" height="410" class="w-full h-full object-cover scale-110">
+          <div class="absolute w-[300px] h-[300px] md:w-[410px] md:h-[410px] rounded-full overflow-hidden shadow-xl bg-white">
+            <img src="/img/logo-mimi.webp" alt="MiMi moda y complementos · MiMi Kids, para todas las edades" fetchpriority="high"
+                 width="410" height="410" class="w-full h-full object-cover">
           </div>
           @for (f of flores; track $index) {
             <span class="absolute text-pine/60" aria-hidden="true" [style.left]="f.x" [style.top]="f.y" [style.font-size]="f.s">✿</span>
@@ -35,13 +36,13 @@ import { ProductoCard } from '../../components/producto-card/producto-card';
     </section>
 
     <!-- Categorías -->
-    <section class="max-w-7xl mx-auto px-5 mt-20">
+    <section class="max-w-[1600px] mx-auto px-4 lg:px-10 mt-20">
       <p class="font-script text-2xl text-pine text-center">Encuentra lo tuyo</p>
       <h2 class="text-3xl sm:text-4xl text-center mt-1">Compra por categoría</h2>
-      <div class="mt-10 grid grid-cols-2 md:grid-cols-3 gap-4">
+      <div class="mt-10 grid grid-cols-2 md:grid-cols-3 gap-1">
         @for (c of categorias; track c.nombre) {
-          <a routerLink="/tienda" [queryParams]="{ categoria: c.nombre }"
-             class="group relative aspect-[4/3] overflow-hidden rounded-2xl flex items-end p-5"
+          <a routerLink="/tienda" [queryParams]="c.params"
+             class="group relative aspect-[4/5] md:aspect-[4/3] overflow-hidden flex items-end p-5"
              [style.background]="'linear-gradient(160deg,' + c.a + ',' + c.b + ')'">
             @if (c.img) {
               <img [src]="c.img" alt="" loading="lazy" decoding="async"
@@ -50,29 +51,54 @@ import { ProductoCard } from '../../components/producto-card/producto-card';
             } @else {
               <span aria-hidden="true" class="material-symbols-outlined absolute right-4 top-4 text-white/70 transition-transform group-hover:scale-125" style="font-size:44px">{{ c.icono }}</span>
             }
-            <span class="relative font-display text-2xl text-white drop-shadow">{{ c.nombre }}</span>
+            <span class="relative font-display text-2xl sm:text-3xl text-white uppercase tracking-wide drop-shadow">{{ c.nombre }}</span>
           </a>
         }
       </div>
     </section>
 
-    <!-- Destacados -->
-    <section class="max-w-7xl mx-auto px-5 mt-24">
-      <div class="flex items-end justify-between">
-        <div>
-          <p class="font-script text-2xl text-pine">Recién llegado a la tienda</p>
-          <h2 class="text-3xl sm:text-4xl mt-1">Nuestros favoritos</h2>
-        </div>
-        <a routerLink="/tienda" class="text-sm uppercase tracking-widest underline underline-offset-4 hover:text-pine">Ver todo</a>
+    <!-- Novedades -->
+    <section class="mt-24">
+      <div class="max-w-[1600px] mx-auto px-4 lg:px-10 flex items-end justify-between mb-8">
+        <h2 class="text-3xl sm:text-4xl uppercase">Novedades para ti</h2>
+        <a routerLink="/tienda" [queryParams]="{ novedades: 1 }" class="text-xs uppercase tracking-[0.2em] underline underline-offset-4 hover:text-pine">Ver todo</a>
       </div>
-      <div class="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-10">
-        @for (p of destacados(); track p.id) {
-          <app-producto-card [producto]="p" />
-        }
+      <div class="grid grid-cols-2 md:grid-cols-4">
+        @for (p of novedades(); track p.id) { <app-producto-card [producto]="p" /> }
       </div>
       @if (error()) {
         <p class="text-center text-ink-soft mt-8" role="alert">No se pudo cargar el catálogo. Comprueba tu conexión y recarga la página.</p>
       }
+    </section>
+
+    <!-- Ofertas -->
+    @if (ofertas().length) {
+      <section class="mt-24">
+        <a routerLink="/tienda" [queryParams]="{ ofertas: 1 }" class="block bg-ink text-white text-center py-10 px-4">
+          <p class="text-[11px] tracking-[0.3em] uppercase text-white/70">Solo por tiempo limitado</p>
+          <h2 class="mt-2 text-4xl sm:text-5xl uppercase">Descuentos hasta 20%</h2>
+          <p class="mt-4 text-xs tracking-[0.2em] uppercase underline underline-offset-4">Ver ofertas</p>
+        </a>
+        <div class="grid grid-cols-2 md:grid-cols-4">
+          @for (p of ofertas(); track p.id) { <app-producto-card [producto]="p" /> }
+        </div>
+      </section>
+    }
+
+    <!-- Nuestra historia -->
+    <section class="max-w-7xl mx-auto px-5 mt-24 grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-10 md:gap-16 items-center">
+      <a routerLink="/sobre-nosotras" class="block relative aspect-[4/5] max-w-sm w-full mx-auto overflow-hidden rounded-[2rem] shadow-xl">
+        <img src="/img/escaparate.jpg" alt="Escaparate de la tienda MiMi en la Avenida de la Viñuela" loading="lazy" decoding="async"
+             class="absolute inset-0 w-full h-full object-cover">
+      </a>
+      <div>
+        <p class="font-script text-3xl text-pine">El origen de MiMi</p>
+        <h2 class="text-3xl sm:text-4xl mt-2">Una historia de moda, ilusión y estilo</h2>
+        <p class="mt-5 text-ink-soft max-w-xl leading-relaxed">MiMi nace de una pasión: la moda, los pequeños detalles y la ilusión de hacer sentir especial a cada persona.
+          Lo que empezó como un sueño se ha convertido en un espacio donde la moda de mujer y la moda infantil comparten una misma esencia:
+          vestir con personalidad, cariño y estilo.</p>
+        <a routerLink="/sobre-nosotras" class="btn btn-outline mt-8">Conoce nuestra historia</a>
+      </div>
     </section>
 
     <!-- MiMi Kids -->
@@ -81,7 +107,7 @@ import { ProductoCard } from '../../components/producto-card/producto-card';
         <div class="p-10 md:p-14">
           <p class="font-script text-3xl text-pine">MiMi Kids</p>
           <h2 class="text-3xl sm:text-4xl mt-2">Para los más peques de la casa</h2>
-          <p class="mt-4 text-ink-soft max-w-md">Pijamas, sudaderas, conjuntos y zapatitos. Cómodos, bonitos y listos para jugar.</p>
+          <p class="mt-4 text-ink-soft max-w-md">Colecciones llenas de encanto para acompañar a los peques desde sus primeros meses hasta los 14 años: ropa, calzado del 19 al 36 y complementos.</p>
           <a routerLink="/tienda" [queryParams]="{ categoria: 'MiMi Kids' }" class="btn btn-dark mt-8">Ver MiMi Kids</a>
         </div>
         <a routerLink="/tienda" [queryParams]="{ categoria: 'MiMi Kids' }" class="group relative min-h-[280px] overflow-hidden" aria-label="Ver MiMi Kids">
@@ -102,6 +128,28 @@ import { ProductoCard } from '../../components/producto-card/producto-card';
       }
     </section>
 
+    <!-- Visítanos -->
+    <section class="max-w-7xl mx-auto px-5 mt-24">
+      <div class="bg-stone rounded-3xl p-8 sm:p-12 grid md:grid-cols-3 gap-8 items-center">
+        <div class="md:col-span-1">
+          <p class="font-script text-3xl text-pine">Te esperamos</p>
+          <h2 class="text-3xl sm:text-4xl mt-1">Visítanos en la tienda</h2>
+        </div>
+        <dl class="text-sm space-y-4 md:col-span-1">
+          <div class="flex gap-3"><span class="material-symbols-outlined text-pine" aria-hidden="true">location_on</span>
+            <div><dt class="sr-only">Dirección</dt><dd>{{ tiendaFisica.direccion }}</dd></div></div>
+          <div class="flex gap-3"><span class="material-symbols-outlined text-pine" aria-hidden="true">schedule</span>
+            <div><dt class="sr-only">Horario</dt><dd>{{ tiendaFisica.horario }}</dd></div></div>
+          <div class="flex gap-3"><span class="material-symbols-outlined text-pine" aria-hidden="true">call</span>
+            <div><dt class="sr-only">Teléfono y WhatsApp</dt><dd><a [href]="'tel:+' + tiendaFisica.whatsapp" class="hover:underline">{{ tiendaFisica.telefono }}</a> · también por WhatsApp</dd></div></div>
+        </dl>
+        <div class="flex flex-col sm:flex-row md:flex-col gap-3 md:col-span-1">
+          <a [href]="tiendaFisica.mapa" target="_blank" rel="noopener" class="btn btn-dark">Cómo llegar</a>
+          <a [href]="whatsapp" target="_blank" rel="noopener" class="btn btn-outline">Escribir por WhatsApp</a>
+        </div>
+      </div>
+    </section>
+
     <!-- Instagram -->
     <section class="max-w-3xl mx-auto px-5 mt-24 text-center">
       <p class="font-script text-3xl text-pine">Síguenos</p>
@@ -113,7 +161,8 @@ import { ProductoCard } from '../../components/producto-card/producto-card';
 })
 export class Home implements OnInit {
   private tienda = inject(TiendaService);
-  destacados = signal<Producto[]>([]);
+  novedades = signal<Producto[]>([]);
+  ofertas = signal<Producto[]>([]);
   error = signal(false);
 
   flores = [
@@ -121,24 +170,30 @@ export class Home implements OnInit {
     { x: '88%', y: '72%', s: '38px' }, { x: '6%', y: '78%', s: '24px' },
   ];
 
+  tiendaFisica = TIENDA_FISICA;
+  whatsapp = enlaceContacto();
+
   categorias = [
-    { nombre: 'Ropa', icono: 'checkroom', a: '#f3cdd8', b: '#d98fa7', img: '/img/categorias/ropa.jpg' },
-    { nombre: 'Conjuntos', icono: 'apparel', a: '#e6d7ee', b: '#b89cc8', img: '/img/productos/23.jpg' },
-    { nombre: 'Abrigos y chaquetas', icono: 'dry_cleaning', a: '#d9c3b5', b: '#a88470', img: '/img/productos/1.jpg' },
-    { nombre: 'Calzado', icono: 'steps', a: '#ecd9c6', b: '#c9a37d', img: '/img/productos/10.jpg' },
-    { nombre: 'Bolsos', icono: 'shopping_bag', a: '#e9c2c2', b: '#c07f86', img: '/img/productos/11.jpg' },
-    { nombre: 'MiMi Kids', icono: 'child_care', a: '#d6e2cb', b: '#9cae8a', img: '/img/productos/4.jpg' },
+    { nombre: 'Ropa', params: { categoria: 'Ropa' }, icono: 'checkroom', a: '#f3cdd8', b: '#d98fa7', img: '/img/categorias/ropa.jpg' },
+    { nombre: 'Conjuntos', params: { categoria: 'Ropa', tipo: 'Conjuntos' }, icono: 'apparel', a: '#e6d7ee', b: '#b89cc8', img: '/img/productos/23.jpg' },
+    { nombre: 'Abrigos y chaquetas', params: { categoria: 'Ropa', tipo: 'Abrigos y chaquetas' }, icono: 'dry_cleaning', a: '#d9c3b5', b: '#a88470', img: '/img/productos/1.jpg' },
+    { nombre: 'Calzado', params: { categoria: 'Calzado' }, icono: 'steps', a: '#ecd9c6', b: '#c9a37d', img: '/img/productos/10.jpg' },
+    { nombre: 'Bolsos', params: { categoria: 'Bolsos' }, icono: 'shopping_bag', a: '#e9c2c2', b: '#c07f86', img: '/img/productos/11.jpg' },
+    { nombre: 'MiMi Kids', params: { categoria: 'MiMi Kids' }, icono: 'child_care', a: '#d6e2cb', b: '#9cae8a', img: '/img/productos/4.jpg' },
   ];
 
   valores = [
     { icono: 'local_shipping', titulo: 'Envíos 24/48 h', texto: 'A toda la península por solo 4,95 €. Y 14 días para cambios.' },
     { icono: 'credit_card', titulo: 'Pago 100% seguro', texto: 'Tarjeta, Apple Pay o Google Pay en una pasarela segura.' },
-    { icono: 'favorite', titulo: 'Todas las tallas', texto: 'Moda pensada para todos los cuerpos, de la S a la 3XL.' },
+    { icono: 'favorite', titulo: 'Para todas las edades', texto: 'Moda de mujer y MiMi Kids, desde los primeros meses hasta los 14 años.' },
   ];
 
   ngOnInit() {
-    this.tienda.productos(undefined, true).subscribe({
-      next: p => this.destacados.set(p.slice(0, 4)),
+    this.tienda.productos().subscribe({
+      next: p => {
+        this.novedades.set(p.filter(x => x.nuevo && !x.precioAntes).slice(0, 8));
+        this.ofertas.set(p.filter(x => x.precioAntes).slice(0, 4));
+      },
       error: () => this.error.set(true),
     });
   }

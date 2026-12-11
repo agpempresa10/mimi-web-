@@ -2,7 +2,9 @@
 
 Tienda online de ropa. Angular 21 + Tailwind (frontend) y Spring Boot 3.5 (backend, Java 21, sin base de datos: el catálogo está en `Catalogo.java`). Pagos con **Stripe Checkout**.
 
-Pantallas: inicio, tienda (categorías, novedades, buscador y orden), ficha de producto (color, talla y relacionados), carrito, pago, pedido confirmado, envíos y devoluciones, condiciones de venta, aviso legal, privacidad, cookies y página 404.
+Pantallas: inicio, tienda (categorías y subcategorías, novedades, ofertas, buscador, filtros y orden), ficha de producto (color, talla, stock y relacionados), favoritos, bolsa, pago, pedido confirmado, sobre nosotras, envíos y devoluciones, condiciones de venta, aviso legal, privacidad, cookies y página 404.
+
+Categorías: Ropa (Conjuntos, Abrigos y chaquetas, Pantalones, Blusas y camisetas), Calzado (Botas, Bailarinas, Sandalias), Bolsos, Complementos y MiMi Kids (Ropa, Calzado, Complementos). Tallas: mujer talla única y XS a XL, calzado 36 a 41; MiMi Kids de la 00 a 14 años y calzado del 19 al 36.
 
 ## Arrancar en local
 
@@ -47,8 +49,11 @@ Cómo funciona: el carrito solo manda ids, talla, color y cantidad; el backend r
 
 ## Dónde cambiar cosas
 
-- Datos de la tienda, coste de envío y envío gratis a partir de X €: `backend/src/main/resources/application.properties`
-- Productos (precios, colores, tallas, fotos): `backend/src/main/java/com/tienda/ropa/Catalogo.java`
+- Datos de la tienda (dirección, horario, teléfono/WhatsApp), coste de envío y envío gratis a partir de X €: `backend/src/main/resources/application.properties`. Ese archivo se lee como ISO-8859-1: escribe la ñ y las tildes con su código (`\u00f1`, `\u00e1`...). Dirección, horario y WhatsApp están también en `TIENDA_FISICA` de `frontend/src/app/services/tienda.service.ts` y en `frontend/src/environments/environment.ts` (botón flotante).
+- Categorías y subcategorías: en `Catalogo.java` (campos categoría y tipo de cada producto) y en `CATEGORIAS` / `TIPOS_*` de `tienda.service.ts` (menús).
+- Texto de "Sobre nosotras": `frontend/src/app/pages/sobre-nosotras/sobre-nosotras.ts`
+- Logo: `frontend/public/img/logo-mimi.webp` (web), `logo-mimi-grande.jpg` (al compartir enlaces) y `frontend/public/apple-touch-icon.png`
+- Productos (precios, colores, tallas, stock, fotos): `backend/src/main/java/com/tienda/ropa/Catalogo.java`
 - Fotos: `frontend/public/img/productos/<id>.jpg` (vertical 3:4). Si falta, se ve un degradado.
 - Colores y tipografías: `frontend/tailwind.config.js` y `frontend/src/index.html`
 - Textos legales: `frontend/src/app/pages/legal/legal.ts`

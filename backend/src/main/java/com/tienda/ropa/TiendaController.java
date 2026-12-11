@@ -24,7 +24,7 @@ public class TiendaController {
 
     @GetMapping("/tienda")
     public TiendaInfo tienda() {
-        return new TiendaInfo(props.nombre(), props.lema(), props.ciudad(), props.direccion(), props.email(),
+        return new TiendaInfo(props.nombre(), props.lema(), props.ciudad(), props.direccion(), props.horario(), props.whatsapp(), props.email(),
                 props.telefono(), props.instagram(), props.titular(), props.nif(), props.costeEnvio(),
                 props.envioGratisDesde(), Catalogo.CATEGORIAS, pagos.modoDemo());
     }

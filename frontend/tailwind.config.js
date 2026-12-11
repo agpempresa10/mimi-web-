@@ -6,6 +6,8 @@ module.exports = {
       colors: {
         'paper': '#fdf7f5',        // fondo (blanco rosado)
         'stone': '#f6e6e6',        // fondo alterno (rosa empolvado)
+        'blush': '#ecc8d2',        // cabecera rosa
+        'wine': '#7a2333',         // franja 'quedan pocas'
         'ink': '#3a2a2e',          // texto
         'ink-soft': '#7a6468',
         'pine': '#c2577a',         // acento principal (rosa MiMi)

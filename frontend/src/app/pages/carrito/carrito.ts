@@ -13,18 +13,18 @@ import { MetodosPago } from '../../components/metodos-pago/metodos-pago';
   imports: [RouterLink, CurrencyPipe, MetodosPago],
   template: `
     <section class="max-w-5xl mx-auto px-5 pt-12">
-      <h1 class="text-4xl sm:text-5xl text-center">Tu carrito</h1>
+      <h1 class="text-4xl sm:text-5xl text-center">Tu bolsa</h1>
 
       @if (pagoCancelado()) {
         <p class="mt-6 mx-auto max-w-xl text-center text-sm bg-stone rounded-2xl px-5 py-3" role="status">
-          Has salido de la pasarela sin pagar. Tu carrito sigue aquí cuando quieras terminar.
+          Has salido de la pasarela sin pagar. Tu bolsa sigue aquí cuando quieras terminar.
         </p>
       }
 
       @if (carrito.lineas().length === 0) {
         <div class="text-center py-20">
           <span class="material-symbols-outlined text-ink-soft" style="font-size:56px" aria-hidden="true">shopping_bag</span>
-          <p class="mt-3 text-ink-soft">Tu carrito está vacío.</p>
+          <p class="mt-3 text-ink-soft">Tu bolsa está vacía.</p>
           <a routerLink="/tienda" class="btn btn-dark mt-6">Ir a la tienda</a>
         </div>
       } @else {
@@ -103,7 +103,7 @@ import { MetodosPago } from '../../components/metodos-pago/metodos-pago';
                 <strong>Modo demo:</strong> la pasarela aún no tiene clave de Stripe, así que el pago se simula y no se cobra nada.
               </p>
             }
-            <button class="mt-5 w-full text-xs uppercase tracking-widest text-ink-soft hover:text-clay" (click)="carrito.vaciar()">Vaciar carrito</button>
+            <button class="mt-5 w-full text-xs uppercase tracking-widest text-ink-soft hover:text-clay" (click)="carrito.vaciar()">Vaciar bolsa</button>
           </aside>
         </div>
       }

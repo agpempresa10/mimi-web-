@@ -20,6 +20,7 @@ export interface Producto {
   tonoB: string;
   imagen: string | null;
   tipo: string | null;
+  stock: number;
 }
 
 export interface TiendaInfo {
@@ -27,6 +28,8 @@ export interface TiendaInfo {
   lema: string;
   ciudad: string;
   direccion: string;
+  horario: string;
+  whatsapp: string;
   email: string;
   telefono: string;
   instagram: string;
@@ -49,13 +52,34 @@ export interface EstadoPago {
   demo: boolean;
 }
 
+/** Datos de la tienda física (los mismos que en application.properties). */
+export const TIENDA_FISICA = {
+  direccion: 'Avenida de la Viñuela, 10 y 12',
+  horario: '10:00 a 13:30 y 17:30 a 20:30',
+  telefono: '608 621 647',
+  whatsapp: '34608621647',
+  mapa: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('MiMi moda y complementos, Avenida de la Viñuela 10'),
+};
+
+/** Categorías de la web y sus subfiltros (deben coincidir con Catalogo.java). */
+export const CATEGORIAS = ['Ropa', 'Calzado', 'Bolsos', 'Complementos', 'MiMi Kids'];
+export const TIPOS_ROPA = ['Conjuntos', 'Abrigos y chaquetas', 'Pantalones', 'Blusas y camisetas'];
+export const TIPOS_CALZADO = ['Botas', 'Bailarinas', 'Sandalias'];
+export const TIPOS_KIDS = ['Ropa', 'Calzado', 'Complementos'];
+
 /** Valores por defecto mientras carga /api/tienda (o si el backend no responde). */
 export const INFO_POR_DEFECTO: TiendaInfo = {
-  nombre: 'MiMi moda y complementos', lema: 'Moda para todas las tallas', ciudad: '', direccion: '',
-  email: '', telefono: '', instagram: 'mimi_modaycomplementos', titular: '', nif: '',
+  nombre: 'MiMi moda y complementos', lema: 'Moda para cada etapa, estilo para cada historia', ciudad: '',
+  direccion: TIENDA_FISICA.direccion, horario: TIENDA_FISICA.horario, whatsapp: TIENDA_FISICA.whatsapp,
+  email: '', telefono: TIENDA_FISICA.telefono, instagram: 'mimi_modaycomplementos', titular: '', nif: '',
   costeEnvio: 4.95, envioGratisDesde: 0, pagoDemo: false,
-  categorias: ['Ropa', 'Conjuntos', 'Abrigos y chaquetas', 'Calzado', 'Bolsos', 'MiMi Kids'],
+  categorias: ['Ropa', 'Calzado', 'Bolsos', 'Complementos', 'MiMi Kids'],
 };
+
+/** % de descuento redondeado, o 0 si no tiene precio anterior */
+export function descuento(p: Producto): number {
+  return p.precioAntes ? Math.round((1 - p.precio / p.precioAntes) * 100) : 0;
+}
 
 @Injectable({ providedIn: 'root' })
 export class TiendaService {

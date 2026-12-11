@@ -9,6 +9,8 @@ public record TiendaInfo(
         String lema,
         String ciudad,
         String direccion,
+        String horario,
+        String whatsapp,
         String email,
         String telefono,
         String instagram,

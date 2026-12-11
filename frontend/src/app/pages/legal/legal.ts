@@ -32,7 +32,8 @@ export type PaginaLegal = 'envios' | 'condiciones' | 'aviso-legal' | 'privacidad
           <ul>
             <li>Enviamos a toda la península en <strong>24/48 horas laborables</strong> desde que se confirma el pago.</li>
             <li>Coste del envío: <strong>{{ info().costeEnvio | currency: 'EUR' : 'symbol' : '1.2-2' }}</strong>@if (info().envioGratisDesde > 0) {; gratis en pedidos desde {{ info().envioGratisDesde | currency: 'EUR' : 'symbol' : '1.2-2' }}}.</li>
-            <li>Para envíos a Baleares, Canarias, Ceuta o Melilla escríbenos antes por <a [href]="instagramUrl()" target="_blank" rel="noopener">Instagram</a> y te damos precio.</li>
+            <li>Para envíos a Baleares, Canarias, Ceuta o Melilla escríbenos antes por WhatsApp al {{ info().telefono }} y te damos precio.</li>
+            <li>También puedes recoger tu pedido o hacer cambios en nuestra tienda: {{ info().direccion }} (horario: {{ info().horario }}).</li>
             <li>Los pedidos hechos en fin de semana o festivo salen el siguiente día laborable.</li>
           </ul>
           <h2>Cambios y devoluciones</h2>
@@ -63,7 +64,7 @@ export type PaginaLegal = 'envios' | 'condiciones' | 'aviso-legal' | 'privacidad
           <p>Consulta los plazos y costes en <a routerLink="/envios-y-devoluciones">Envíos y devoluciones</a>.</p>
           <h2>6. Derecho de desistimiento</h2>
           <p>Como consumidor, puedes desistir de la compra en 14 días naturales desde la entrega, conforme al Real Decreto Legislativo 1/2007.
-             Para ejercerlo, comunícanoslo por escrito (email o Instagram) con tu número de pedido.</p>
+             Para ejercerlo, comunícanoslo por escrito (email o WhatsApp) con tu número de pedido.</p>
           <h2>7. Garantía</h2>
           <p>Los productos tienen la garantía legal de conformidad de 3 años. Si algo llega defectuoso, escríbenos y lo solucionamos.</p>
           <h2>8. Legislación</h2>
@@ -138,16 +139,15 @@ export class Legal {
     'cookies': 'Política de cookies',
   })[this.pagina()]);
 
-  instagramUrl = computed(() => `https://www.instagram.com/${this.info().instagram}/`);
-
   /** Muestra el dato o un aviso resaltado si aún no está configurado. */
   dato(valor: string, nombre: string): string {
     return valor ? this.escapar(valor) : `<span class="falta">[${nombre} pendiente]</span>`;
   }
 
   contacto(): string {
-    const { email, instagram } = this.info();
+    const { email, instagram, telefono, whatsapp } = this.info();
     if (email) return `<a href="mailto:${this.escapar(email)}">${this.escapar(email)}</a>`;
+    if (telefono && whatsapp) return `<a href="https://wa.me/${this.escapar(whatsapp)}" target="_blank" rel="noopener">${this.escapar(telefono)} (teléfono y WhatsApp)</a>`;
     return `<a href="https://www.instagram.com/${this.escapar(instagram)}/" target="_blank" rel="noopener">@${this.escapar(instagram)}</a>`;
   }
 

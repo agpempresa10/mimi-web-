@@ -1,12 +1,14 @@
 package com.tienda.ropa;
 
 import static org.hamcrest.Matchers.startsWith;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
+import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -27,7 +29,15 @@ class PagoControllerTest {
         mvc.perform(get("/api/tienda"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.pagoDemo").value(true))
-                .andExpect(jsonPath("$.costeEnvio").value(4.95));
+                .andExpect(jsonPath("$.costeEnvio").value(4.95))
+                .andExpect(jsonPath("$.whatsapp").value("34608621647"))
+                .andExpect(jsonPath("$.categorias[3]").value("Complementos"));
+    }
+
+    @Test
+    void losDatosDeLaTiendaLleganEnUtf8() throws Exception {
+        String json = mvc.perform(get("/api/tienda")).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertEquals("Avenida de la Viñuela, 10 y 12", JsonPath.read(json, "$.direccion"));
     }
 
     @Test

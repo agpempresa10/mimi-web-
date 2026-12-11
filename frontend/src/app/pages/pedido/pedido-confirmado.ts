@@ -3,6 +3,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CurrencyPipe } from '@angular/common';
 import { EstadoPago, TiendaService } from '../../services/tienda.service';
 import { CarritoService } from '../../services/carrito.service';
+import { enlaceContacto } from '../../services/contacto';
 
 /** Página a la que vuelve el cliente desde la pasarela de pago. */
 @Component({
@@ -38,10 +39,10 @@ import { CarritoService } from '../../services/carrito.service';
             }
           }
           <p class="mt-6 text-sm text-ink-soft">Preparamos tu paquete y te llegará en 24/48 h laborables (península).
-            Si tienes cualquier duda, escríbenos por Instagram indicando tu número de pedido.</p>
+            Si tienes cualquier duda, escríbenos por WhatsApp indicando tu número de pedido.</p>
           <div class="mt-10 flex flex-wrap justify-center gap-4">
             <a routerLink="/tienda" class="btn btn-dark">Seguir comprando</a>
-            <a href="https://www.instagram.com/mimi_modaycomplementos/" target="_blank" rel="noopener" class="btn btn-outline">Instagram</a>
+            <a [href]="whatsapp" target="_blank" rel="noopener" class="btn btn-outline">WhatsApp</a>
           </div>
         }
         @case ('pendiente') {
@@ -67,6 +68,7 @@ export class PedidoConfirmado implements OnInit {
   private tienda = inject(TiendaService);
   private carrito = inject(CarritoService);
 
+  whatsapp = enlaceContacto('Hola, tengo una consulta sobre mi pedido');
   vista = signal<'cargando' | 'pagado' | 'pendiente' | 'error'>('cargando');
   estado = signal<EstadoPago | null>(null);
 

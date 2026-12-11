@@ -2,7 +2,9 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CurrencyPipe } from '@angular/common';
 import { Meta, Title } from '@angular/platform-browser';
-import { Color, Producto, TiendaService } from '../../services/tienda.service';
+import { Color, Producto, TiendaService, descuento } from '../../services/tienda.service';
+import { FavoritosService } from '../../services/favoritos.service';
+import { enlaceContacto, hayWhatsapp } from '../../services/contacto';
 import { CarritoService } from '../../services/carrito.service';
 import { ProductoCard } from '../../components/producto-card/producto-card';
 import { MARCA } from '../../services/titulo.strategy';
@@ -31,7 +33,7 @@ import { MARCA } from '../../services/titulo.strategy';
             }
             <div class="absolute top-4 left-4 flex gap-2">
               @if (p.nuevo) { <span class="bg-white text-pine text-[10px] uppercase tracking-widest px-2 py-1 rounded-full">Novedad</span> }
-              @if (p.precioAntes) { <span class="bg-clay text-white text-[10px] uppercase tracking-widest px-2 py-1 rounded-full">-{{ descuento(p) }}%</span> }
+              @if (p.precioAntes) { <span class="bg-ink text-white text-[10px] uppercase tracking-widest px-2 py-1">Descuento {{ descuento(p) }}%</span> }
             </div>
           </div>
 
@@ -44,6 +46,11 @@ import { MARCA } from '../../services/titulo.strategy';
               }
             </p>
             <p class="text-xs text-ink-soft mt-1">IVA incluido</p>
+            @if (p.stock <= 3) {
+              <p class="mt-3 text-xs uppercase tracking-[0.18em] text-ink"><span aria-hidden="true">● </span>Últimas unidades</p>
+            } @else if (p.stock < 10) {
+              <p class="mt-3 text-xs uppercase tracking-[0.18em] text-wine"><span aria-hidden="true">● </span>Quedan menos de 10 unidades</p>
+            }
             <p class="mt-6 text-ink-soft max-w-lg">{{ p.descripcion }}</p>
 
             <fieldset class="mt-8">
@@ -73,15 +80,24 @@ import { MARCA } from '../../services/titulo.strategy';
               }
             </fieldset>
 
-            <button (click)="anadir(p)" class="btn btn-dark w-full mt-8">
-              <span class="material-symbols-outlined" style="font-size:18px" aria-hidden="true">shopping_bag</span>
-              Añadir al carrito
-            </button>
+            <div class="mt-8 flex gap-3">
+              <button (click)="anadir(p)" class="btn btn-dark flex-1">
+                <span class="material-symbols-outlined" style="font-size:18px" aria-hidden="true">local_mall</span>
+                Añadir a la bolsa
+              </button>
+              <button (click)="favs.alternar(p.id)" class="w-12 h-12 shrink-0 border border-pine rounded-full grid place-items-center text-pine"
+                      [attr.aria-label]="favs.es(p.id) ? 'Quitar de favoritos' : 'Guardar en favoritos'" [attr.aria-pressed]="favs.es(p.id)">
+                <span class="material-symbols-outlined" aria-hidden="true" [style.font-variation-settings]="favs.es(p.id) ? lleno : vacio">favorite</span>
+              </button>
+            </div>
+            <a [href]="preguntar(p)" target="_blank" rel="noopener" class="btn btn-outline w-full mt-3">
+              {{ whatsapp ? 'Preguntar por WhatsApp' : 'Preguntar por Instagram' }}
+            </a>
             <div aria-live="polite">
               @if (anadido()) {
                 <div class="mt-3 flex items-center justify-between gap-3 text-sm bg-stone rounded-2xl px-4 py-3">
-                  <span class="text-pine-dark">✓ Añadido al carrito</span>
-                  <a routerLink="/carrito" class="underline font-medium">Ver carrito y pagar</a>
+                  <span class="text-pine-dark">✓ Añadido a la bolsa</span>
+                  <a routerLink="/carrito" class="underline font-medium">Ver bolsa y pagar</a>
                 </div>
               }
             </div>
@@ -92,7 +108,7 @@ import { MARCA } from '../../services/titulo.strategy';
               <li class="flex gap-3"><span class="material-symbols-outlined text-pine" style="font-size:20px" aria-hidden="true">undo</span>
                 <span>14 días para cambios y devoluciones · <a routerLink="/envios-y-devoluciones" class="underline">Más info</a></span></li>
               <li class="flex gap-3"><span class="material-symbols-outlined text-pine" style="font-size:20px" aria-hidden="true">chat</span>
-                <span>¿Dudas con la talla? Escríbenos por <a href="https://www.instagram.com/mimi_modaycomplementos/" target="_blank" rel="noopener" class="underline">Instagram</a></span></li>
+                <span>¿Dudas con la talla? Escríbenos por <a [href]="preguntar(p)" target="_blank" rel="noopener" class="underline">WhatsApp</a> o ven a vernos a la tienda</span></li>
             </ul>
           </div>
         </div>
@@ -132,6 +148,10 @@ export class ProductoPage implements OnInit {
   private carrito = inject(CarritoService);
   private title = inject(Title);
   private meta = inject(Meta);
+  favs = inject(FavoritosService);
+  whatsapp = hayWhatsapp;
+  lleno = "'FILL' 1";
+  vacio = "'FILL' 0";
 
   producto = signal<Producto | null>(null);
   relacionados = signal<Producto[]>([]);
@@ -178,8 +198,10 @@ export class ProductoPage implements OnInit {
     this.faltaTalla.set(false);
   }
 
-  descuento(p: Producto) {
-    return p.precioAntes ? Math.round((1 - p.precio / p.precioAntes) * 100) : 0;
+  descuento = descuento;
+
+  preguntar(p: Producto) {
+    return enlaceContacto('Hola, estoy interesada en este producto: ' + p.nombre + ' ' + location.origin + '/producto/' + p.id);
   }
 
   anadir(p: Producto) {

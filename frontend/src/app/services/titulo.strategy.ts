@@ -3,7 +3,7 @@ import { Meta, Title } from '@angular/platform-browser';
 import { RouterStateSnapshot, TitleStrategy } from '@angular/router';
 
 export const MARCA = 'MiMi moda y complementos';
-export const DESCRIPCION = 'MiMi & MiMi Kids: moda para todas las tallas, calzado, bolsos y ropa infantil. Envíos 24/48 h a península y pago seguro.';
+export const DESCRIPCION = 'MiMi & MiMi Kids: moda de mujer, calzado, bolsos, complementos y moda infantil de 0 a 14 años. Tienda en Avenida de la Viñuela y envíos 24/48 h.';
 
 /** Pone el título de cada página como "Página · MiMi moda y complementos". */
 @Injectable({ providedIn: 'root' })

@@ -12,9 +12,11 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 @ConfigurationProperties(prefix = "tienda")
 public record TiendaProperties(
         @DefaultValue("MiMi moda y complementos") String nombre,
-        @DefaultValue("Moda para todas las tallas") String lema,
+        @DefaultValue("Moda para cada etapa, estilo para cada historia") String lema,
         @DefaultValue("") String ciudad,
         @DefaultValue("") String direccion,
+        @DefaultValue("") String horario,
+        @DefaultValue("") String whatsapp,
         @DefaultValue("") String email,
         @DefaultValue("") String telefono,
         @DefaultValue("mimi_modaycomplementos") String instagram,
