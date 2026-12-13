@@ -37,16 +37,17 @@ import { Logo } from '../logo/logo';
         <div class="max-w-[1600px] mx-auto px-4 lg:px-10 h-20 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
           <!-- Izquierda: menú -->
           <div class="flex items-center">
-            <button class="lg:hidden material-symbols-outlined" (click)="menuAbierto.set(!menuAbierto())" aria-label="Menú">
+            <button class="xl:hidden material-symbols-outlined" (click)="menuAbierto.set(!menuAbierto())" aria-label="Menú">
               {{ menuAbierto() ? 'close' : 'menu' }}
             </button>
-            <nav class="hidden lg:flex items-center gap-6 text-[13px] uppercase tracking-[0.15em]">
+            <nav class="hidden xl:flex items-center gap-5 text-[12px] uppercase tracking-[0.15em]">
               <a routerLink="/tienda" [queryParams]="{ ofertas: 1 }" class="font-semibold hover:text-pine" (mouseenter)="mega.set(false)">Ofertas</a>
               <a routerLink="/tienda" [queryParams]="{ novedades: 1 }" class="hover:text-pine" (mouseenter)="mega.set(false)">Novedades</a>
               <button class="uppercase tracking-[0.15em] hover:text-pine flex items-center gap-0.5" (mouseenter)="mega.set(true)" (click)="mega.set(!mega())">
                 Tienda <span class="material-symbols-outlined" style="font-size:18px">expand_more</span>
               </button>
-              <a routerLink="/tienda" [queryParams]="{ categoria: 'Conjuntos' }" class="hover:text-pine" (mouseenter)="mega.set(false)">Look completo</a>
+              <a routerLink="/tienda" [queryParams]="{ categoria: 'Conjuntos' }" class="hover:text-pine" (mouseenter)="mega.set(false)">Outfit completo</a>
+              <a routerLink="/" fragment="sobre" class="hover:text-pine" (mouseenter)="mega.set(false)">Sobre nosotras</a>
             </nav>
           </div>
 
@@ -89,7 +90,7 @@ import { Logo } from '../logo/logo';
 
       <!-- Menú grande (escritorio) -->
       @if (mega()) {
-        <div class="hidden lg:block absolute inset-x-0 top-full bg-white border-t border-stone shadow-lg">
+        <div class="hidden xl:block absolute inset-x-0 top-full bg-white border-t border-stone shadow-lg">
           <div class="max-w-[1600px] mx-auto px-10 py-10 grid grid-cols-[1fr_1fr_auto] gap-10">
             <div class="grid grid-cols-[180px_1fr] gap-y-8 text-[13px] uppercase tracking-[0.15em]">
               <p class="text-ink-soft">|01| Novedades</p>
@@ -148,13 +149,15 @@ import { Logo } from '../logo/logo';
 
       <!-- Menú móvil -->
       @if (menuAbierto()) {
-        <nav class="lg:hidden bg-white border-b border-stone px-5 py-5 flex flex-col gap-4 text-sm uppercase tracking-widest max-h-[70vh] overflow-y-auto">
+        <nav class="xl:hidden bg-white border-b border-stone px-5 py-5 flex flex-col gap-4 text-sm uppercase tracking-widest max-h-[70vh] overflow-y-auto">
           <a routerLink="/tienda" [queryParams]="{ ofertas: 1 }" class="font-semibold">Ofertas</a>
           <a routerLink="/tienda" [queryParams]="{ novedades: 1 }">Novedades</a>
           <a routerLink="/tienda">Ver todo</a>
           @for (c of coleccionesMovil; track c) {
             <a routerLink="/tienda" [queryParams]="{ categoria: c }">{{ c }}</a>
           }
+          <a routerLink="/tienda" [queryParams]="{ categoria: 'Conjuntos' }">Outfit completo</a>
+          <a routerLink="/" fragment="sobre">Sobre nosotras</a>
           <a routerLink="/favoritos">Favoritos</a>
           <div class="flex gap-5 pt-2 normal-case tracking-normal text-ink-soft">
             <a href="https://www.instagram.com/mimi_modaycomplementos/" target="_blank" rel="noopener">Instagram</a>
