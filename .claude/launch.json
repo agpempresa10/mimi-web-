@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "backend",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "cd /d C:\\Users\\Josel\\Documents\\GitHub\\mimi-web-\\backend && call C:\\Users\\Josel\\Documents\\GitHub\\mimi-web-\\backend\\mvnw.cmd -o -q spring-boot:run"
+      ],
+      "port": 8090
+    },
+    {
+      "name": "frontend",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "cd /d C:\\Users\\Josel\\Documents\\GitHub\\mimi-web-\\frontend && set BACKEND_URL=http://localhost:8091&& npx ng serve --port 4210"
+      ],
+      "port": 4210
+    }
+  ]
+}

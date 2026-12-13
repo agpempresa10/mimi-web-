@@ -15,6 +15,32 @@
   .material-symbols-outlined {
     text-transform: none !important;
   }
+  /* Foco visible para quien navega con teclado */
+  :focus-visible {
+    outline: 2px solid #c02050;
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: #f6e6e6;
+    color: #3a2a2e;
+  }
+}
+
+@layer utilities {
+  .animate-bote { animation: bote .6s cubic-bezier(.3, 1.6, .5, 1); }
+  @keyframes bote {
+    0%, 100% { transform: scale(1); }
+    40% { transform: scale(1.3) rotate(-8deg); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
 }
 
 @layer components {
@@ -22,6 +48,7 @@
     @apply inline-flex items-center justify-center gap-2 px-7 py-3 text-sm font-medium uppercase tracking-widest transition;
   }
   .btn-dark { @apply bg-pine text-white hover:bg-pine-dark rounded-full; }
+  .btn:disabled { @apply pointer-events-none; }
   .btn-outline { @apply border border-pine text-pine hover:bg-pine hover:text-white rounded-full; }
 }
 

@@ -32,7 +32,7 @@
           "defaultConfiguration": "production"
         },
         "serve": {
-          "options": { "port": 4210 },
+          "options": { "port": 4210, "proxyConfig": "proxy.conf.js" },
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": { "buildTarget": "tienda-frontend:build:production" },

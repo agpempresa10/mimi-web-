@@ -10,9 +10,9 @@ module.exports = {
         'wine': '#7a2333',         // franja 'quedan pocas'
         'ink': '#3a2a2e',          // texto
         'ink-soft': '#7a6468',
-        'pine': '#c2577a',         // acento principal (rosa MiMi)
-        'pine-dark': '#a1405f',
-        'clay': '#d9466a',         // ofertas
+        'pine': '#c02050',         // acento principal: rosa frambuesa del logo (contraste AA con blanco)
+        'pine-dark': '#9c1a44',
+        'clay': '#b3261e',         // errores y precios rebajados
         'sage': '#8f9c7f',         // verde suave (flores)
       },
       fontFamily: {

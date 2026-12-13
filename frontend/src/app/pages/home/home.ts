@@ -1,7 +1,8 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CurrencyPipe } from '@angular/common';
-import { Producto, TiendaService, descuento } from '../../services/tienda.service';
+import { Producto, TIENDA_FISICA, TiendaService, descuento } from '../../services/tienda.service';
+import { enlaceContacto } from '../../services/contacto';
 import { CarritoService } from '../../services/carrito.service';
 import { ProductoCard } from '../../components/producto-card/producto-card';
 
@@ -61,7 +62,7 @@ import { ProductoCard } from '../../components/producto-card/producto-card';
         @for (v of ventajas; track v.titulo) {
           <div>
             <h3 class="text-2xl sm:text-3xl uppercase leading-tight">{{ v.titulo }}</h3>
-            <p class="mt-3 text-sm text-ink-soft underline underline-offset-4">{{ v.texto }}</p>
+            <a routerLink="/envios-y-devoluciones" class="mt-3 inline-block text-sm text-ink-soft underline underline-offset-4 hover:text-pine">{{ v.texto }}</a>
           </div>
         }
       </div>
@@ -132,7 +133,7 @@ import { ProductoCard } from '../../components/producto-card/producto-card';
       <h2 class="text-center text-4xl sm:text-5xl uppercase">Nuestras colecciones</h2>
       <div class="mt-10 grid grid-cols-2 md:grid-cols-3">
         @for (c of categorias; track c.nombre) {
-          <a routerLink="/tienda" [queryParams]="{ categoria: c.nombre }"
+          <a routerLink="/tienda" [queryParams]="c.params"
              class="group relative aspect-[3/4] md:aspect-[4/5] overflow-hidden bg-stone grid place-items-center">
             <img [src]="c.img" [alt]="c.nombre" loading="lazy" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
             <span class="relative bg-[#8a6670]/90 text-white px-5 py-2.5 text-sm sm:text-base uppercase tracking-[0.15em]">{{ c.nombre }}</span>
@@ -149,22 +150,45 @@ import { ProductoCard } from '../../components/producto-card/producto-card';
             Sobre<br><span class="inline-block pl-[8%]">nosotras</span>
           </h2>
           <div class="-mt-[6vw] lg:-mt-[3vw] ml-auto w-[78%] aspect-[4/5] overflow-hidden bg-stone">
-            <img src="/img/categorias/ropa.jpg" alt="Interior de la tienda MiMi" class="w-full h-full object-cover">
+            <img src="/img/productos/22.jpg" alt="Interior de la tienda MiMi" class="w-full h-full object-cover">
           </div>
         </div>
         <div class="max-w-lg relative z-20 bg-paper">
           <h3 class="font-script text-6xl text-pine">MiMi</h3>
           <p class="mt-2 text-[11px] tracking-[0.3em] uppercase">Moda y complementos · MiMi Kids</p>
           <div class="w-10 h-px bg-ink my-6"></div>
-          <p class="text-ink-soft leading-relaxed">MiMi nace con una idea muy sencilla: que cualquier mujer encuentre ropa bonita, cómoda y a buen precio, tenga la talla que tenga. Por eso trabajamos moda para todas las tallas y elegimos cada prenda pensando en cómo te va a sentar.</p>
-          <p class="mt-4 text-ink-soft leading-relaxed">Y como en casa también están los peques, nació MiMi Kids: ropa infantil alegre y cómoda. Te atendemos en la tienda, por Instagram y por WhatsApp, siempre con cercanía y con muchísimo cariño.</p>
+          <p class="text-ink-soft leading-relaxed">MiMi nace de una pasión: la moda, los pequeños detalles y la ilusión de hacer sentir especial a cada persona.</p>
+          <p class="mt-4 text-ink-soft leading-relaxed">Lo que empezó como un sueño se ha convertido en un espacio donde la moda de mujer y la moda infantil comparten una misma esencia: vestir con personalidad, cariño y estilo.</p>
           <p class="mt-8 font-script text-3xl text-pine -rotate-2">Viste como eres, siéntete bonita.</p>
           <p class="mt-8 font-display italic text-xl">Con cariño, el equipo de MiMi</p>
+          <a routerLink="/sobre-nosotras" class="mt-8 inline-block border border-ink px-10 py-3.5 text-xs tracking-[0.25em] uppercase hover:bg-ink hover:text-white transition">Conoce nuestra historia</a>
         </div>
       </div>
     </section>
 
-    <!-- 9. Cierre a dos fotos -->
+    <!-- 9. Visítanos -->
+    <section class="max-w-7xl mx-auto px-5 mt-24">
+      <div class="bg-stone p-8 sm:p-12 grid md:grid-cols-3 gap-8 items-center">
+        <div>
+          <p class="font-script text-3xl text-pine">Te esperamos</p>
+          <h2 class="text-3xl sm:text-4xl mt-1 uppercase">Visítanos en la tienda</h2>
+        </div>
+        <dl class="text-sm space-y-4">
+          <div class="flex gap-3"><span class="material-symbols-outlined text-pine" aria-hidden="true">location_on</span>
+            <div><dt class="sr-only">Dirección</dt><dd>{{ tiendaFisica.direccion }}</dd></div></div>
+          <div class="flex gap-3"><span class="material-symbols-outlined text-pine" aria-hidden="true">schedule</span>
+            <div><dt class="sr-only">Horario</dt><dd>{{ tiendaFisica.horario }}</dd></div></div>
+          <div class="flex gap-3"><span class="material-symbols-outlined text-pine" aria-hidden="true">call</span>
+            <div><dt class="sr-only">Teléfono y WhatsApp</dt><dd><a [href]="'tel:+' + tiendaFisica.whatsapp" class="hover:underline">{{ tiendaFisica.telefono }}</a> · también por WhatsApp</dd></div></div>
+        </dl>
+        <div class="flex flex-col sm:flex-row md:flex-col gap-3">
+          <a [href]="tiendaFisica.mapa" target="_blank" rel="noopener" class="btn btn-dark">Cómo llegar</a>
+          <a [href]="whatsapp" target="_blank" rel="noopener" class="btn btn-outline">Escribir por WhatsApp</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Cierre a dos fotos -->
     <section class="mt-24 grid md:grid-cols-2">
       @for (h of cierre; track h.img) {
         <a href="https://www.instagram.com/mimi_modaycomplementos/" target="_blank" rel="noopener" class="relative h-[60vh] md:h-[80vh] overflow-hidden bg-stone group">
@@ -194,21 +218,23 @@ export class Home implements OnInit {
   ];
   ventajas = [
     { titulo: 'Envíos 24/48 h', texto: 'A península por 4,95 €' },
-    { titulo: 'Cambios y devoluciones sencillos', texto: 'Escríbenos y te ayudamos' },
-    { titulo: 'Pago seguro', texto: 'Tarjeta, Bizum o transferencia' },
+    { titulo: 'Cambios y devoluciones sencillos', texto: '14 días para cambios' },
+    { titulo: 'Pago seguro', texto: 'Tarjeta, Apple Pay o Google Pay' },
   ];
   categorias = [
-    { nombre: 'Ropa', img: '/img/categorias/ropa.jpg' },
-    { nombre: 'Conjuntos', img: '/img/productos/22.jpg' },
-    { nombre: 'Abrigos y chaquetas', img: '/img/productos/1.jpg' },
-    { nombre: 'Calzado', img: '/img/productos/16.jpg' },
-    { nombre: 'Bolsos', img: '/img/productos/11.jpg' },
-    { nombre: 'MiMi Kids', img: '/img/productos/4.jpg' },
+    { nombre: 'Ropa', params: { categoria: 'Ropa' }, img: '/img/productos/25.jpg' },
+    { nombre: 'Conjuntos', params: { categoria: 'Ropa', tipo: 'Conjuntos' }, img: '/img/productos/22.jpg' },
+    { nombre: 'Abrigos y chaquetas', params: { categoria: 'Ropa', tipo: 'Abrigos y chaquetas' }, img: '/img/productos/1.jpg' },
+    { nombre: 'Calzado', params: { categoria: 'Calzado' }, img: '/img/productos/16.jpg' },
+    { nombre: 'Bolsos', params: { categoria: 'Bolsos' }, img: '/img/productos/11.jpg' },
+    { nombre: 'MiMi Kids', params: { categoria: 'MiMi Kids' }, img: '/img/productos/4.jpg' },
   ];
+  tiendaFisica = TIENDA_FISICA;
+  whatsapp = enlaceContacto();
 
-  novedades = computed(() => this.todos().filter(p => p.nuevo && !p.precioAntes && p.categoria !== 'Conjuntos').slice(0, 8));
+  novedades = computed(() => this.todos().filter(p => p.nuevo && !p.precioAntes && p.tipo !== 'Conjuntos' && p.categoria !== 'Conjuntos').slice(0, 8));
   ofertas = computed(() => this.todos().filter(p => !!p.precioAntes).sort((a, b) => descuento(b) - descuento(a)).slice(0, 8));
-  outfits = computed(() => this.todos().filter(p => p.categoria === 'Conjuntos').slice(0, 4));
+  outfits = computed(() => this.todos().filter(p => p.tipo === 'Conjuntos' || p.categoria === 'Conjuntos').slice(0, 4));
   chicas = computed(() => {
     const ids = [24, 2, 25, 6, 23, 5, 1, 22];
     return ids.map(id => this.todos().find(p => p.id === id)).filter((p): p is Producto => !!p && !!p.imagen);

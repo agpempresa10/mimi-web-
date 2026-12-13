@@ -1,6 +1,11 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Producto, TiendaService, descuento } from '../../services/tienda.service';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Title } from '@angular/platform-browser';
+import { MARCA } from '../../services/titulo.strategy';
+import { enlaceContacto } from '../../services/contacto';
+import { Producto, TIPOS_CALZADO, TIPOS_KIDS, TIPOS_ROPA, TiendaService, descuento } from '../../services/tienda.service';
+
+const SUBCATEGORIAS: Record<string, string[]> = { 'Ropa': TIPOS_ROPA, 'Calzado': TIPOS_CALZADO, 'MiMi Kids': TIPOS_KIDS };
 import { ProductoCard } from '../../components/producto-card/producto-card';
 
 type Orden = 'recomendados' | 'novedades' | 'precio-asc' | 'precio-desc' | 'descuento';
@@ -14,25 +19,25 @@ type RangoPrecio = 'todos' | 'menos25' | '25a40' | 'mas40';
       <div class="max-w-[1600px] mx-auto px-4 lg:px-10">
         <h1 class="text-4xl sm:text-5xl uppercase">{{ titulo() }}</h1>
 
-        @if (categoria() === 'Calzado' && tipos().length > 1) {
-          <div class="mt-6 flex flex-wrap gap-2">
-            <a routerLink="/tienda" [queryParams]="{ categoria: 'Calzado' }"
+        @if (categoria() && tipos().length > 1) {
+          <nav class="mt-6 flex flex-wrap gap-2" aria-label="Subcategorías">
+            <a routerLink="/tienda" [queryParams]="{ categoria: categoria() }"
                class="px-4 py-1.5 text-xs uppercase tracking-widest border transition"
-               [class]="!tipo() ? 'bg-ink text-white border-ink' : 'border-ink/25 hover:border-ink'">Todo calzado</a>
+               [class]="!tipo() ? 'bg-ink text-white border-ink' : 'border-ink/25 hover:border-ink'">Ver todo</a>
             @for (t of tipos(); track t) {
-              <a routerLink="/tienda" [queryParams]="{ categoria: 'Calzado', tipo: t }"
+              <a routerLink="/tienda" [queryParams]="{ categoria: categoria(), tipo: t }"
                  class="px-4 py-1.5 text-xs uppercase tracking-widest border transition"
                  [class]="tipo() === t ? 'bg-ink text-white border-ink' : 'border-ink/25 hover:border-ink'">{{ t }}</a>
             }
-          </div>
+          </nav>
         }
 
         <!-- Barra de filtros -->
         <div class="mt-8 mb-6 flex flex-wrap items-center justify-between gap-4 text-sm">
           <div class="flex items-center gap-6">
             <div class="relative filtro">
-              <button (click)="abrir('disp')" class="flex items-center gap-1">
-                Disponibilidad <span class="material-symbols-outlined" style="font-size:18px">expand_more</span>
+              <button (click)="abrir('disp')" class="flex items-center gap-1" [attr.aria-expanded]="abierto() === 'disp'">
+                Disponibilidad <span class="material-symbols-outlined" style="font-size:18px" aria-hidden="true">expand_more</span>
               </button>
               @if (abierto() === 'disp') {
                 <div class="absolute z-20 mt-2 w-56 bg-white border border-stone shadow-lg p-4 space-y-3">
@@ -44,8 +49,8 @@ type RangoPrecio = 'todos' | 'menos25' | '25a40' | 'mas40';
               }
             </div>
             <div class="relative filtro">
-              <button (click)="abrir('precio')" class="flex items-center gap-1">
-                Precio <span class="material-symbols-outlined" style="font-size:18px">expand_more</span>
+              <button (click)="abrir('precio')" class="flex items-center gap-1" [attr.aria-expanded]="abierto() === 'precio'">
+                Precio <span class="material-symbols-outlined" style="font-size:18px" aria-hidden="true">expand_more</span>
               </button>
               @if (abierto() === 'precio') {
                 <div class="absolute z-20 mt-2 w-56 bg-white border border-stone shadow-lg p-4 space-y-3">
@@ -61,7 +66,7 @@ type RangoPrecio = 'todos' | 'menos25' | '25a40' | 'mas40';
           </div>
 
           <div class="flex items-center gap-5">
-            <span class="text-ink-soft">{{ visibles().length }} artículos</span>
+            <span class="text-ink-soft" aria-live="polite">@if (!cargando()) { {{ visibles().length }} {{ visibles().length === 1 ? 'artículo' : 'artículos' }} }</span>
             <label class="flex items-center gap-1">
               <span class="sr-only">Ordenar</span>
               <select [value]="orden()" (change)="orden.set($any($event.target).value)"
@@ -74,13 +79,13 @@ type RangoPrecio = 'todos' | 'menos25' | '25a40' | 'mas40';
               </select>
             </label>
             <div class="hidden md:flex items-center gap-1">
-              <button (click)="cols.set(2)" aria-label="Vista grande"
+              <button (click)="cols.set(2)" aria-label="Vista grande" [attr.aria-pressed]="cols() === 2"
                       class="w-9 h-9 grid place-items-center" [class.bg-stone]="cols() === 2">
-                <span class="material-symbols-outlined" style="font-size:20px">grid_view</span>
+                <span class="material-symbols-outlined" style="font-size:20px" aria-hidden="true">grid_view</span>
               </button>
-              <button (click)="cols.set(4)" aria-label="Vista compacta"
+              <button (click)="cols.set(4)" aria-label="Vista compacta" [attr.aria-pressed]="cols() === 4"
                       class="w-9 h-9 grid place-items-center" [class.bg-stone]="cols() === 4">
-                <span class="material-symbols-outlined" style="font-size:20px">apps</span>
+                <span class="material-symbols-outlined" style="font-size:20px" aria-hidden="true">apps</span>
               </button>
             </div>
           </div>
@@ -89,19 +94,34 @@ type RangoPrecio = 'todos' | 'menos25' | '25a40' | 'mas40';
 
       <!-- Rejilla a todo el ancho -->
       <div class="grid" [class]="claseRejilla()">
-        @for (p of visibles(); track p.id) {
-          <app-producto-card [producto]="p" />
+        @if (cargando()) {
+          @for (i of [1, 2, 3, 4, 5, 6, 7, 8]; track i) {
+            <div class="aspect-[3/4] bg-stone animate-pulse border border-white" aria-hidden="true"></div>
+          }
+        } @else {
+          @for (p of visibles(); track p.id) {
+            <app-producto-card [producto]="p" />
+          }
         }
       </div>
 
       @if (!cargando() && visibles().length === 0 && !error()) {
-        <div class="text-center py-24 text-ink-soft">
-          <p>No hay artículos con estos filtros.</p>
-          <a routerLink="/tienda" class="btn btn-outline mt-6">Ver toda la tienda</a>
+        <div class="text-center py-24 px-5 text-ink-soft">
+          @if (vacia() && categoria() && !q()) {
+            <p class="font-script text-3xl text-pine">Muy pronto</p>
+            <p class="mt-2">Estamos preparando esta sección. Mientras tanto, pregúntanos por WhatsApp o pásate por la tienda.</p>
+            <div class="mt-6 flex flex-wrap justify-center gap-3">
+              <a [href]="contacto" target="_blank" rel="noopener" class="btn btn-dark">Escribir por WhatsApp</a>
+              <a routerLink="/tienda" class="btn btn-outline">Ver toda la tienda</a>
+            </div>
+          } @else {
+            <p>No hay artículos con estos filtros.</p>
+            <a routerLink="/tienda" class="btn btn-outline mt-6">Ver toda la tienda</a>
+          }
         </div>
       }
       @if (error()) {
-        <p class="text-center text-ink-soft py-24">No se pudo cargar el catálogo. ¿Está arrancado el backend (puerto 8090)?</p>
+        <p class="text-center text-ink-soft py-24" role="alert">No se pudo cargar el catálogo. Comprueba tu conexión y recarga la página.</p>
       }
     </section>
   `,
@@ -110,6 +130,8 @@ type RangoPrecio = 'todos' | 'menos25' | '25a40' | 'mas40';
 export class Tienda implements OnInit {
   private tienda = inject(TiendaService);
   private route = inject(ActivatedRoute);
+  private title = inject(Title);
+  contacto = enlaceContacto('Hola, quería preguntar por artículos de la web');
 
   todos = signal<Producto[]>([]);
   cargando = signal(true);
@@ -139,12 +161,12 @@ export class Tienda implements OnInit {
     if (this.q()) return 'Resultados: "' + this.q() + '"';
     if (this.ofertas()) return 'Ofertas';
     if (this.novedades()) return 'Novedades para ti';
-    if (this.tipo()) return this.tipo()!;
+    if (this.tipo()) return this.categoria() === 'MiMi Kids' ? 'MiMi Kids · ' + this.tipo() : this.tipo()!;
     return this.categoria() ?? 'Toda la tienda';
   });
 
   /** productos de la sección (categoría, novedades, ofertas o búsqueda) */
-  private seccion = computed(() => {
+  seccion = computed(() => {
     const q = this.normalizar(this.q());
     return this.todos().filter(p =>
       (!this.categoria() || p.categoria === this.categoria()) &&
@@ -153,7 +175,15 @@ export class Tienda implements OnInit {
       (!q || this.normalizar(p.nombre + ' ' + p.categoria + ' ' + (p.tipo ?? '') + ' ' + p.descripcion).includes(q)));
   });
 
-  tipos = computed(() => [...new Set(this.seccion().map(p => p.tipo).filter((t): t is string => !!t))].sort());
+  /** Subcategorías: las fijas de cada categoría (aunque aún no tengan productos) más las que aparezcan en el catálogo. */
+  tipos = computed(() => {
+    const fijas = SUBCATEGORIAS[this.categoria() ?? ''] ?? [];
+    const delCatalogo = this.seccion().map(p => p.tipo).filter((t): t is string => !!t && !fijas.includes(t)).sort();
+    return [...fijas, ...delCatalogo];
+  });
+
+  /** La categoría o subcategoría elegida todavía no tiene ningún producto. */
+  vacia = computed(() => this.seccion().filter(p => !this.tipo() || p.tipo === this.tipo()).length === 0);
 
   visibles = computed(() => {
     const r = this.rango();
@@ -184,6 +214,7 @@ export class Tienda implements OnInit {
       this.soloPocas.set(false);
       this.rango.set('todos');
       this.abierto.set(null);
+      this.title.setTitle(`${this.titulo()} · ${MARCA}`);
     });
   }
 
@@ -197,6 +228,6 @@ export class Tienda implements OnInit {
   }
 
   private normalizar(t: string) {
-    return t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+    return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
   }
 }
