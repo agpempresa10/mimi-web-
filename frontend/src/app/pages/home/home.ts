@@ -196,10 +196,30 @@ import { ProductoCard } from '../../components/producto-card/producto-card';
         </a>
       }
     </section>
-    <div class="text-center py-12">
-      <p class="font-script text-3xl text-pine">Síguenos</p>
-      <a href="https://www.instagram.com/mimi_modaycomplementos/" target="_blank" rel="noopener" class="mt-2 inline-block text-2xl sm:text-3xl uppercase font-display hover:text-pine">&#64;mimi_modaycomplementos</a>
-    </div>
+    <!-- Síguenos: banda rosa -->
+    <section class="bg-blush -mb-24">
+      <div class="max-w-6xl mx-auto px-6 py-12 sm:py-14 flex flex-col md:flex-row md:items-center md:justify-between gap-8">
+        <div class="text-center md:text-left">
+          <p class="font-script text-5xl text-pine-dark">Síguenos</p>
+          <p class="mt-2 text-sm text-ink-soft">Lo nuevo de la tienda, antes que nadie</p>
+        </div>
+        <div class="flex flex-col items-center md:items-start gap-4">
+          <a href="https://www.instagram.com/mimi_modaycomplementos/" target="_blank" rel="noopener"
+             class="inline-flex items-center gap-3 font-display uppercase tracking-wide text-xl sm:text-2xl hover:text-pine outline-none focus-visible:underline">
+            <svg viewBox="0 0 24 24" class="w-7 h-7 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/>
+            </svg>
+            &#64;mimi_modaycomplementos
+          </a>
+          <span class="inline-flex items-center gap-3 font-display uppercase tracking-wide text-xl sm:text-2xl">
+            <svg viewBox="0 0 24 24" class="w-7 h-7 shrink-0" fill="currentColor" aria-hidden="true">
+              <path d="M16.6 3c.4 2.1 1.7 3.6 3.9 3.8v3.1c-1.5.1-2.8-.4-3.9-1.1v6.4c0 3.5-2.6 5.8-5.8 5.8-3.4 0-5.8-2.6-5.8-5.7 0-3.4 2.9-6 6.6-5.6v3.2c-.4-.1-.7-.2-1-.2-1.4 0-2.5 1.1-2.5 2.6 0 1.4 1.1 2.5 2.5 2.5 1.6 0 2.6-1 2.6-2.9V3h3.4z"/>
+            </svg>
+            &#64;mimimoda.oficial
+          </span>
+        </div>
+      </div>
+    </section>
   `
 })
 export class Home implements OnInit {
