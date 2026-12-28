@@ -1,8 +1,9 @@
-import { Component, OnInit, effect, inject, signal } from '@angular/core';
+import { Component, ElementRef, OnInit, effect, inject, signal, viewChild } from '@angular/core';
 import { RouterLink, Router, NavigationEnd } from '@angular/router';
 import { CurrencyPipe } from '@angular/common';
 import { CarritoService } from '../../services/carrito.service';
 import { FavoritosService } from '../../services/favoritos.service';
+import { AuthService } from '../../services/auth.service';
 import { CATEGORIAS, Producto, TIENDA_FISICA, TIPOS_CALZADO, TIPOS_KIDS, TIPOS_ROPA, TiendaService } from '../../services/tienda.service';
 import { enlaceContacto } from '../../services/contacto';
 import { Logo } from '../logo/logo';
@@ -11,65 +12,76 @@ import { Logo } from '../logo/logo';
   selector: 'app-header',
   imports: [RouterLink, CurrencyPipe, Logo],
   template: `
-    <!-- Franja superior -->
-    <div class="bg-pine text-white text-[10px] sm:text-[11px] tracking-[0.2em] uppercase">
-      <div class="relative max-w-[1600px] mx-auto px-4 py-2 text-center">
-        Envíos 24/48 h a península · 4,95 € <span class="hidden md:inline">&nbsp;·&nbsp; Pago 100% seguro</span>
-        <div class="hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 items-center gap-3">
-          <a [href]="mapa" target="_blank" rel="noopener" aria-label="Cómo llegar a la tienda" title="Avenida de la Viñuela, 10 y 12" class="flex hover:opacity-70">
-            <span class="material-symbols-outlined" style="font-size:17px" aria-hidden="true">location_on</span>
-          </a>
-          <a [href]="whatsapp" target="_blank" rel="noopener" aria-label="WhatsApp" class="hover:opacity-70 normal-case tracking-normal">608 621 647</a>
-          <a href="https://www.instagram.com/mimi_modaycomplementos/" target="_blank" rel="noopener" aria-label="Instagram" class="hover:opacity-70">
-            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/>
-            </svg>
-          </a>
-          <a href="https://www.tiktok.com/@mimi_modaycomplementos" target="_blank" rel="noopener" aria-label="TikTok" class="hover:opacity-70">
-            <svg viewBox="0 0 24 24" class="w-[15px] h-[15px]" fill="currentColor" aria-hidden="true">
-              <path d="M16.6 3c.4 2.1 1.7 3.6 3.9 3.8v3.1c-1.5.1-2.8-.4-3.9-1.1v6.4c0 3.5-2.6 5.8-5.8 5.8-3.4 0-5.8-2.6-5.8-5.7 0-3.4 2.9-6 6.6-5.6v3.2c-.4-.1-.7-.2-1-.2-1.4 0-2.5 1.1-2.5 2.6 0 1.4 1.1 2.5 2.5 2.5 1.6 0 2.6-1 2.6-2.9V3h3.4z"/>
-            </svg>
-          </a>
-        </div>
-      </div>
-    </div>
-
     <header class="sticky top-0 z-40" (mouseleave)="mega.set(false)">
-      <div class="bg-blush">
-        <div class="max-w-[1600px] mx-auto px-4 lg:px-10 h-20 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
+      <div class="bg-blush border-b border-pine/15">
+        <div class="max-w-[1600px] mx-auto px-4 lg:px-10 h-20 xl:h-24 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
           <!-- Izquierda: menú -->
           <div class="flex items-center">
             <button class="lg:hidden material-symbols-outlined w-10 h-10 -ml-2 grid place-items-center" (click)="menuAbierto.set(!menuAbierto())"
                     [attr.aria-label]="menuAbierto() ? 'Cerrar menú' : 'Abrir menú'" [attr.aria-expanded]="menuAbierto()" aria-controls="menu-movil">
               {{ menuAbierto() ? 'close' : 'menu' }}
             </button>
-            <nav class="hidden lg:flex items-center gap-5 text-[12px] xl:text-[13px] uppercase tracking-[0.15em]" aria-label="Principal">
-              <a routerLink="/tienda" [queryParams]="{ novedades: 1 }" class="hover:text-pine" (mouseenter)="mega.set(false)">Novedades</a>
-              <button class="uppercase tracking-[0.15em] hover:text-pine flex items-center gap-0.5" (mouseenter)="mega.set(true)" (click)="mega.set(!mega())"
+            <nav class="hidden lg:flex items-center gap-5 xl:gap-6 text-[12px] xl:text-[13px] uppercase tracking-[0.15em] text-ink" aria-label="Principal">
+              <a routerLink="/tienda" [queryParams]="{ novedades: 1 }" class="relative hover:text-pine transition-colors after:absolute after:left-0 after:-bottom-1.5 after:h-px after:w-0 after:bg-pine after:transition-all after:duration-300 hover:after:w-full whitespace-nowrap" (mouseenter)="mega.set(false)">Novedades</a>
+              <button class="uppercase tracking-[0.18em] hover:text-pine flex items-center gap-0.5 transition-colors" (mouseenter)="mega.set(true)" (click)="mega.set(!mega())"
                       [attr.aria-expanded]="mega()">
                 Tienda <span class="material-symbols-outlined" style="font-size:18px" aria-hidden="true">expand_more</span>
               </button>
-              <a routerLink="/tienda" [queryParams]="{ categoria: 'Ropa', tipo: 'Conjuntos' }" class="hover:text-pine whitespace-nowrap" (mouseenter)="mega.set(false)">Outfit completo</a>
-              <a routerLink="/tienda" [queryParams]="{ categoria: 'MiMi Kids' }" class="hover:text-pine whitespace-nowrap" (mouseenter)="mega.set(false)">MiMi Kids</a>
-              <a routerLink="/sobre-nosotras" class="hover:text-pine whitespace-nowrap" (mouseenter)="mega.set(false)">Nosotras</a>
+              <a routerLink="/" fragment="opiniones" class="relative hover:text-pine transition-colors after:absolute after:left-0 after:-bottom-1.5 after:h-px after:w-0 after:bg-pine after:transition-all after:duration-300 hover:after:w-full whitespace-nowrap" (mouseenter)="mega.set(false)"><span class="block text-center leading-[1.25] text-[10px] xl:text-[11px]">Valoraciones<br>y opiniones</span></a>
+              <a routerLink="/tienda" [queryParams]="{ categoria: 'MiMi Kids' }" class="relative hover:text-pine transition-colors after:absolute after:left-0 after:-bottom-1.5 after:h-px after:w-0 after:bg-pine after:transition-all after:duration-300 hover:after:w-full whitespace-nowrap" (mouseenter)="mega.set(false)">MiMi Kids</a>
+              <a routerLink="/sobre-nosotras" class="relative hover:text-pine transition-colors after:absolute after:left-0 after:-bottom-1.5 after:h-px after:w-0 after:bg-pine after:transition-all after:duration-300 hover:after:w-full whitespace-nowrap" (mouseenter)="mega.set(false)">Sobre nosotros</a>
             </nav>
           </div>
 
           <!-- Centro: logo -->
           <a routerLink="/" class="whitespace-nowrap rounded" aria-label="MiMi moda y complementos, ir al inicio">
             <span class="xl:hidden"><app-logo /></span>
-            <span class="hidden xl:inline"><app-logo [completo]="true" /></span>
+            <span class="hidden xl:inline"><app-logo [completo]="true" [grande]="true" /></span>
           </a>
 
           <!-- Derecha: buscador, favoritos, bolsa -->
           <div class="flex items-center justify-end gap-3 sm:gap-4">
-            <label class="hidden md:flex items-center gap-2 border border-ink/40 px-3 h-10 w-56 focus-within:border-ink bg-white/30">
-              <span class="material-symbols-outlined text-ink-soft" style="font-size:20px" aria-hidden="true">search</span>
-              <span class="sr-only">Buscar en la tienda</span>
-              <input #q type="search" placeholder="Buscar... vestidos, botas" (keyup.enter)="buscar(q.value); q.value=''"
-                     class="bg-transparent border-0 p-0 text-xs uppercase tracking-widest placeholder:text-ink-soft focus:ring-0 w-full">
-            </label>
+            <!-- Pago seguro (solo pantallas anchas) -->
+            <div class="hidden xl:flex flex-col items-center mr-6 text-ink">
+              <span class="flex items-center gap-1 text-[11px] uppercase tracking-[0.18em]">
+                <span class="material-symbols-outlined" style="font-size:15px" aria-hidden="true">lock</span> Pago 100% seguro
+              </span>
+              <span class="mt-2 flex items-end gap-5" aria-label="Formas de pago: tarjeta Visa, Klarna y SeQura">
+                <span class="flex flex-col items-center gap-1">
+                  <span class="h-7 flex items-center"><img src="/img/pagos/visa.png" alt="Visa" class="h-6 w-auto" width="37" height="24"></span>
+                  <span class="text-[9px] uppercase tracking-[0.25em] text-ink-soft pl-[0.25em]">Tarjeta</span>
+                </span>
+                <span class="flex flex-col items-center gap-1">
+                  <span class="h-7 flex items-center"><img src="/img/pagos/klarna.png" alt="Klarna" class="h-7 w-auto rounded-md" width="28" height="28"></span>
+                  <span class="text-[9px] uppercase tracking-[0.25em] text-ink-soft pl-[0.25em]">Klarna</span>
+                </span>
+                <span class="flex flex-col items-center gap-1">
+                  <span class="h-7 flex items-center"><img src="/img/pagos/sequra.png" alt="SeQura" class="h-[18px] w-auto" width="78" height="18"></span>
+                  <span class="text-[9px] uppercase tracking-[0.25em] text-ink-soft pl-[0.25em]">SeQura</span>
+                </span>
+              </span>
+            </div>
+            @if (buscarAbierto()) {
+              <label class="hidden md:flex items-center border-b border-ink h-10 w-56">
+                <span class="sr-only">Buscar en la tienda</span>
+                <input #q type="search" placeholder="Buscar..." (keyup.enter)="buscar(q.value); q.value=''; buscarAbierto.set(false)"
+                       (keyup.escape)="buscarAbierto.set(false)" (blur)="!q.value && buscarAbierto.set(false)"
+                       class="bg-transparent border-0 p-0 text-xs uppercase tracking-widest placeholder:text-ink-soft focus:ring-0 w-full">
+              </label>
+            }
+            <button class="hidden md:flex hover:text-pine transition-colors" (mousedown)="$event.preventDefault()" (click)="buscarAbierto.set(!buscarAbierto())" aria-label="Buscar">
+              <span class="material-symbols-outlined" aria-hidden="true">search</span>
+            </button>
             <button class="md:hidden material-symbols-outlined" (click)="buscarMovil.set(!buscarMovil())" aria-label="Buscar">search</button>
+            @if (auth.usuario(); as u) {
+              <a routerLink="/cuenta" class="flex hover:opacity-80" [attr.aria-label]="'Mi cuenta, ' + u.nombre" title="Mi cuenta">
+                <span class="w-8 h-8 rounded-full bg-pine text-white grid place-items-center text-sm font-medium" aria-hidden="true">{{ auth.inicial() }}</span>
+              </a>
+            } @else {
+              <button type="button" (click)="auth.abrir('login')" class="flex hover:text-pine" aria-label="Iniciar sesión o crear cuenta" title="Iniciar sesión">
+                <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+              </button>
+            }
             <a routerLink="/favoritos" class="relative flex hover:text-pine" [attr.aria-label]="'Favoritos, ' + favs.cantidad()">
               <span class="material-symbols-outlined" aria-hidden="true">favorite</span>
               @if (favs.cantidad() > 0) {
@@ -111,26 +123,30 @@ import { Logo } from '../logo/logo';
                   <a routerLink="/tienda" [queryParams]="{ categoria: 'Ropa', tipo: t }" class="block hover:text-pine">{{ t }}</a>
                 }
               </div>
-              <p class="text-ink-soft">|03| MiMi</p>
+              <p class="text-ink-soft">|03| Outfit completo</p>
               <div class="space-y-3">
-                <a routerLink="/sobre-nosotras" class="block hover:text-pine">Sobre nosotras</a>
+                <a routerLink="/tienda" [queryParams]="{ categoria: 'Ropa', tipo: 'Conjuntos' }" class="block hover:text-pine">Ver todos los outfits</a>
+              </div>
+              <p class="text-ink-soft">|04| MiMi</p>
+              <div class="space-y-3">
+                <a routerLink="/sobre-nosotras" class="block hover:text-pine">Sobre nosotros</a>
                 <a [href]="mapa" target="_blank" rel="noopener" class="block hover:text-pine">Visítanos en tienda</a>
               </div>
             </div>
             <div class="grid grid-cols-[180px_1fr] gap-y-8 text-[13px] uppercase tracking-[0.15em] content-start">
-              <p class="text-ink-soft">|04| Calzado</p>
+              <p class="text-ink-soft">|05| Calzado</p>
               <div class="space-y-3">
                 <a routerLink="/tienda" [queryParams]="{ categoria: 'Calzado' }" class="block hover:text-pine">Ver todo</a>
                 @for (t of tiposCalzado; track t) {
                   <a routerLink="/tienda" [queryParams]="{ categoria: 'Calzado', tipo: t }" class="block hover:text-pine">{{ t }}</a>
                 }
               </div>
-              <p class="text-ink-soft">|05| Accesorios</p>
+              <p class="text-ink-soft">|06| Accesorios</p>
               <div class="space-y-3">
                 <a routerLink="/tienda" [queryParams]="{ categoria: 'Bolsos' }" class="block hover:text-pine">Bolsos</a>
                 <a routerLink="/tienda" [queryParams]="{ categoria: 'Complementos' }" class="block hover:text-pine">Complementos</a>
               </div>
-              <p class="text-ink-soft">|06| MiMi Kids</p>
+              <p class="text-ink-soft">|07| MiMi Kids</p>
               <div class="space-y-3">
                 <a routerLink="/tienda" [queryParams]="{ categoria: 'MiMi Kids' }" class="block hover:text-pine">Ver todo</a>
                 @for (t of tiposKids; track t) {
@@ -157,9 +173,8 @@ import { Logo } from '../logo/logo';
       }
 
       <!-- Franja negra de ofertas -->
-      <a routerLink="/tienda" [queryParams]="{ ofertas: 1 }" class="block bg-ink text-white text-center py-3 px-4">
-        <span class="font-display text-lg sm:text-xl tracking-wide uppercase">Descuentos hasta 20%</span>
-        <span class="hidden sm:inline ml-3 text-[10px] tracking-[0.2em] uppercase text-white/70">*En artículos seleccionados</span>
+      <a routerLink="/tienda" [queryParams]="{ ofertas: 1 }" class="block bg-ink text-white text-center py-2 px-4 hover:bg-wine transition-colors">
+        <span class="font-display text-base sm:text-lg tracking-[0.12em] uppercase">Descuentos hasta 20%</span>
       </a>
 
       <!-- Menú móvil -->
@@ -167,12 +182,19 @@ import { Logo } from '../logo/logo';
         <nav id="menu-movil" aria-label="Menú móvil" class="lg:hidden bg-white border-b border-stone px-5 py-5 flex flex-col gap-4 text-sm uppercase tracking-widest max-h-[70vh] overflow-y-auto">
           <a routerLink="/tienda" [queryParams]="{ ofertas: 1 }" class="font-semibold">Ofertas</a>
           <a routerLink="/tienda" [queryParams]="{ novedades: 1 }">Novedades</a>
+          <a routerLink="/tienda" [queryParams]="{ categoria: 'Ropa', tipo: 'Conjuntos' }">Outfit completo</a>
           <a routerLink="/tienda">Ver todo</a>
           @for (c of coleccionesMovil; track c) {
             <a routerLink="/tienda" [queryParams]="{ categoria: c }">{{ c }}</a>
           }
           <a routerLink="/favoritos">Favoritos</a>
-          <a routerLink="/sobre-nosotras">Sobre nosotras</a>
+          @if (auth.usuario()) {
+            <a routerLink="/cuenta">Mi cuenta</a>
+            @if (auth.esAdmin()) { <a routerLink="/admin">Administración</a> }
+          } @else {
+            <button type="button" class="text-left uppercase tracking-[inherit]" (click)="menuAbierto.set(false); auth.abrir('login')">Iniciar sesión / Crear cuenta</button>
+          }
+          <a routerLink="/sobre-nosotras">Sobre nosotros</a>
           <div class="flex gap-5 pt-2 normal-case tracking-normal text-ink-soft">
             <a href="https://www.instagram.com/mimi_modaycomplementos/" target="_blank" rel="noopener">Instagram</a>
             <a href="https://www.tiktok.com/@mimi_modaycomplementos" target="_blank" rel="noopener">TikTok</a>
@@ -187,12 +209,15 @@ import { Logo } from '../logo/logo';
 export class Header implements OnInit {
   carrito = inject(CarritoService);
   favs = inject(FavoritosService);
+  auth = inject(AuthService);
   private tienda = inject(TiendaService);
   private router = inject(Router);
 
   menuAbierto = signal(false);
   mega = signal(false);
   buscarMovil = signal(false);
+  buscarAbierto = signal(false);
+  private campo = viewChild<ElementRef<HTMLInputElement>>('q');
   destacados = signal<Producto[]>([]);
 
   coleccionesMovil = CATEGORIAS;
@@ -211,8 +236,10 @@ export class Header implements OnInit {
         this.menuAbierto.set(false);
         this.mega.set(false);
         this.buscarMovil.set(false);
+        this.buscarAbierto.set(false);
       }
     });
+    effect(() => { if (this.buscarAbierto()) this.campo()?.nativeElement.focus(); });
     let primera = true;
     effect(() => {
       this.carrito.ultimoAnadido();

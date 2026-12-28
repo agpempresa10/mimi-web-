@@ -24,11 +24,11 @@ import { FavoritosService } from '../../services/favoritos.service';
         </a>
 
         @if (dto() > 0) {
-          <span class="absolute top-3 left-3 bg-ink text-white text-[10px] sm:text-[11px] tracking-[0.15em] uppercase px-2.5 py-1 pointer-events-none">
+          <span class="absolute top-3 left-3 bg-ink text-white text-[8.5px] sm:text-[10px] tracking-[0.12em] uppercase px-2 py-0.5 pointer-events-none">
             Descuento {{ dto() }}%
           </span>
         } @else if (producto().nuevo) {
-          <span class="absolute top-3 left-3 bg-white text-ink text-[10px] sm:text-[11px] tracking-[0.15em] uppercase px-2.5 py-1 pointer-events-none">
+          <span class="absolute top-3 left-3 bg-white text-ink text-[8.5px] sm:text-[10px] tracking-[0.12em] uppercase px-2 py-0.5 pointer-events-none">
             Novedad
           </span>
         }
@@ -86,7 +86,7 @@ import { FavoritosService } from '../../services/favoritos.service';
       }
 
       <!-- Info -->
-      <div class="relative px-3 sm:px-4 pt-3 pb-5 pr-10">
+      <div class="relative px-3 sm:px-4 pt-3 pb-8 pr-10">
         <a [routerLink]="['/producto', producto().id]" class="block text-[13px] uppercase tracking-wide leading-snug hover:underline">{{ producto().nombre }}</a>
         <p class="mt-1 text-sm">
           <span [class.text-wine]="dto() > 0">{{ producto().precio | currency: 'EUR' : 'symbol' : '1.2-2' }}</span>
@@ -95,9 +95,9 @@ import { FavoritosService } from '../../services/favoritos.service';
           }
         </p>
         @if (producto().colores.length > 1) {
-          <div class="flex gap-1.5 mt-2">
+          <div class="flex gap-1.5 mt-2.5">
             @for (c of producto().colores; track c.nombre) {
-              <span class="w-3.5 h-3.5 border border-ink/20" [style.background]="c.hex" [title]="c.nombre"></span>
+              <span class="w-4 h-4 border border-ink/20" [style.background]="c.hex" [title]="c.nombre"></span>
             }
           </div>
         }

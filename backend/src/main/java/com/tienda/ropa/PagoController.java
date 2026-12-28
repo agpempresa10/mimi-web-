@@ -1,5 +1,6 @@
 package com.tienda.ropa;
 
+import com.tienda.ropa.cuenta.CuentaService;
 import jakarta.validation.Valid;
 import java.util.Map;
 import org.slf4j.Logger;
@@ -25,16 +26,21 @@ public class PagoController {
     private static final Logger log = LoggerFactory.getLogger(PagoController.class);
 
     private final PagoService pagos;
+    private final CuentaService cuenta;
 
-    public PagoController(PagoService pagos) {
+    public PagoController(PagoService pagos, CuentaService cuenta) {
         this.pagos = pagos;
+        this.cuenta = cuenta;
     }
 
     /** Crea el pago del carrito y devuelve la URL de la pasarela. */
     @PostMapping("/checkout")
-    public Map<String, String> checkout(@Valid @RequestBody PedidoRequest req) {
+    public Map<String, String> checkout(@Valid @RequestBody PedidoRequest req,
+                                        @RequestHeader(name = "Authorization", required = false) String auth) {
         Pedido pedido = pagos.construirPedido(req);
-        return Map.of("url", pagos.iniciarPago(pedido), "referencia", pedido.referencia());
+        // Con la sesión iniciada, el pedido queda en "Mis pedidos"; sin ella se puede comprar igual
+        var usuario = cuenta.usuarioDe(auth).orElse(null);
+        return Map.of("url", pagos.iniciarPago(pedido, usuario), "referencia", pedido.referencia());
     }
 
     /** Estado del pago para la página "pedido confirmado". */

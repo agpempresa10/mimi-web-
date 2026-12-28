@@ -1,2 +1,8 @@
 Fotos de productos: <número del producto>.jpg (mejor en vertical 3:4).
 Sustituye por las originales cuando las tengas, con el mismo nombre.
+
+Fotos extra de un producto (se ven al hacer clic en la foto, con flechas y deslizando):
+  25.jpg    -> foto principal
+  25-2.jpg  -> segunda foto
+  25-3.jpg  -> tercera foto ... hasta 25-8.jpg
+Súbelas a esta misma carpeta, sin tocar código. Si falta una número, las siguientes no salen.

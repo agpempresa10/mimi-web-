@@ -4,13 +4,14 @@
 
 @layer base {
   html {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Jost', sans-serif;
     scroll-behavior: smooth;
     color: #3a2a2e;
   }
   h1, h2, h3 {
-    font-family: 'Playfair Display', Georgia, serif;
-    letter-spacing: -0.01em;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    letter-spacing: 0;
+    font-weight: 600;
   }
   .material-symbols-outlined {
     text-transform: none !important;

@@ -20,5 +20,5 @@ import { Component, input } from '@angular/core';
 export class MetodosPago {
   claro = input(false);
   centrado = input(false);
-  metodos = ['VISA', 'Mastercard', 'Apple Pay', 'Google Pay'];
+  metodos = ['VISA', 'Mastercard', 'Apple Pay', 'Google Pay', 'Klarna', 'SeQura'];
 }

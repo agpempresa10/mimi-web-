@@ -23,6 +23,14 @@ Abre http://localhost:4210. En desarrollo, el frontend redirige `/api` al backen
 
 Tests del backend: `cd backend && ./mvnw test`
 
+## Cuentas de usuario
+
+- Icono de usuario arriba a la derecha: abre una ventana para **iniciar sesión** o **crear cuenta**. La zona privada es `/cuenta` (datos, pedidos, direcciones y contraseña, con opción de borrar la cuenta).
+- Las cuentas, direcciones y pedidos se guardan en una base de datos. Por defecto es un archivo local (`backend/data/`, H2, no hay que instalar nada y no se sube a git). Para PostgreSQL arranca con `DB_URL`, `DB_USER` y `DB_PASSWORD` (p. ej. `DB_URL=jdbc:postgresql://localhost:5432/mimi`).
+- Las contraseñas se guardan con BCrypt y la sesión es un token aleatorio que caduca a los 30 días.
+- **Panel de administración (`/admin`):** resumen de ventas, pedidos (con cambio de estado) y usuarias (buscar, cambiar rol, eliminar). Las cuentas administradoras se definen con el email en `admin.emails` de `application.properties` o con la variable `ADMIN_EMAILS` (varios separados por comas). Hay que reiniciar el backend para que surta efecto.
+- **Recuperar contraseña:** todavía no hay servicio de email, así que el enlace sale en la consola del backend (línea `RECUPERAR CONTRASEÑA`). Cuando haya correo, solo hay que enviarlo desde `CuentaService.recuperar`.
+
 ## Pasarela de pago (Stripe)
 
 Sin configurar nada, la tienda funciona en **modo demo**: el botón de pagar simula el pago (no cobra nada) y en el carrito se ve un aviso. Así se puede probar todo el recorrido.

@@ -16,9 +16,9 @@ module.exports = {
         'sage': '#8f9c7f',         // verde suave (flores)
       },
       fontFamily: {
-        'display': ['"Playfair Display"', 'Georgia', 'serif'],
+        'display': ['"Cormorant Garamond"', 'Georgia', 'serif'],
         'script': ['"Dancing Script"', 'cursive'],
-        'sans': ['Inter', 'sans-serif'],
+        'sans': ['Jost', 'sans-serif'],
       },
     },
   },

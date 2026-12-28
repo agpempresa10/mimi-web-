@@ -24,6 +24,9 @@ import java.util.Map;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.tienda.ropa.cuenta.PedidoClienteService;
+import com.tienda.ropa.cuenta.Usuario;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -46,6 +49,8 @@ public class PagoService {
     private final TiendaProperties tienda;
     private final String claveSecreta;
     private final String secretoWebhook;
+    /** Guarda los pedidos para "Mis pedidos" (opcional: en las pruebas unitarias puede no haberlo). */
+    private PedidoClienteService pedidosCliente;
 
     /** Pedidos simulados del modo demo (solo en memoria, se borran los más antiguos). */
     private final Map<String, EstadoPago> pedidosDemo = Collections.synchronizedMap(
@@ -67,6 +72,11 @@ public class PagoService {
         } else if (this.claveSecreta.startsWith("sk_test_")) {
             log.info("Stripe en modo de pruebas (sk_test_).");
         }
+    }
+
+    @Autowired(required = false)
+    void setPedidosCliente(PedidoClienteService pedidosCliente) {
+        this.pedidosCliente = pedidosCliente;
     }
 
     public boolean modoDemo() {
@@ -105,15 +115,22 @@ public class PagoService {
 
     /** Crea la sesión de pago y devuelve la URL a la que hay que mandar al cliente. */
     public String iniciarPago(Pedido pedido) {
+        return iniciarPago(pedido, null);
+    }
+
+    /** Igual que {@link #iniciarPago(Pedido)}, pero si hay clienta con sesión el pedido queda en su cuenta. */
+    public String iniciarPago(Pedido pedido, Usuario usuario) {
         if (modoDemo()) {
             String id = PREFIJO_DEMO + pedido.referencia();
             pedidosDemo.put(id, new EstadoPago(pedido.referencia(), "pagado", null, pedido.total(), true));
+            guardarPedido(pedido, usuario, "pagado");
             log.info("[DEMO] Pedido {} simulado por {} € · {}", pedido.referencia(), pedido.total(), resumen(pedido));
             return base() + "/pedido/confirmado?session_id=" + id;
         }
         try {
-            Session sesion = Session.create(parametros(pedido), opciones(pedido.referencia()));
+            Session sesion = Session.create(parametros(pedido, usuario == null ? null : usuario.getEmail()), opciones(pedido.referencia()));
             log.info("Sesión de pago {} creada para el pedido {} ({} €)", sesion.getId(), pedido.referencia(), pedido.total());
+            guardarPedido(pedido, usuario, "pendiente");
             return sesion.getUrl();
         } catch (StripeException e) {
             log.error("Stripe ha rechazado la creación del pago: {}", e.getMessage());
@@ -163,6 +180,13 @@ public class PagoService {
                     EstadoPago e = aEstado(s);
                     String resumen = s.getMetadata() == null ? "" : s.getMetadata().getOrDefault("resumen", "");
                     log.info("PEDIDO PAGADO {} · {} € · {} · {}", e.referencia(), e.total(), e.email(), resumen);
+                    if (pedidosCliente != null) {
+                        try {
+                            pedidosCliente.marcarPagado(e.referencia());
+                        } catch (RuntimeException ex) {
+                            log.error("No se pudo marcar el pedido {} como pagado: {}", e.referencia(), ex.getMessage());
+                        }
+                    }
                 } else {
                     log.info("Pedido {} pendiente de confirmar el pago", s.getClientReferenceId());
                 }
@@ -173,7 +197,17 @@ public class PagoService {
         }
     }
 
-    private SessionCreateParams parametros(Pedido pedido) {
+    private void guardarPedido(Pedido pedido, Usuario usuario, String estado) {
+        if (pedidosCliente == null) return;
+        try {
+            pedidosCliente.guardar(pedido, usuario, estado);
+        } catch (RuntimeException e) {
+            // Guardar el historial nunca debe impedir que la clienta pague
+            log.error("No se pudo guardar el pedido {} en el historial: {}", pedido.referencia(), e.getMessage());
+        }
+    }
+
+    private SessionCreateParams parametros(Pedido pedido, String emailCliente) {
         boolean envioGratis = pedido.envio().signum() == 0;
         SessionCreateParams.Builder b = SessionCreateParams.builder()
                 .setMode(SessionCreateParams.Mode.PAYMENT)
@@ -210,6 +244,9 @@ public class PagoService {
                         .putMetadata("pedido", pedido.referencia())
                         .build());
 
+        if (emailCliente != null && !emailCliente.isBlank()) {
+            b.setCustomerEmail(emailCliente);
+        }
         for (Pedido.Linea l : pedido.lineas()) {
             Producto p = l.producto();
             SessionCreateParams.LineItem.PriceData.ProductData.Builder datos =
