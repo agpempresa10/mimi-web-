@@ -88,7 +88,7 @@ export class AuthService {
     try { await firstValueFrom(this.http.post<void>(`${this.api}/auth/logout`, {})); } catch { /* da igual */ }
     borrarToken();
     this.usuario.set(null);
-    if (this.router.url.startsWith('/cuenta')) await this.router.navigateByUrl('/');
+    if (this.router.url.startsWith('/cuenta') || this.router.url.startsWith('/admin')) await this.router.navigateByUrl('/');
   }
 
   private iniciar(s: Sesion) {

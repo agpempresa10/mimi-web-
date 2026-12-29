@@ -28,6 +28,7 @@ type Pestana = 'resumen' | 'pedidos' | 'usuarias' | 'opiniones' | 'prendas' | 'p
         }
         <a routerLink="/" class="px-5 py-2.5 rounded-full border border-ink/25 text-xs uppercase tracking-[0.2em] hover:border-ink">← Volver a la tienda</a>
         <a routerLink="/cuenta" class="px-3 py-2.5 text-xs uppercase tracking-[0.2em] text-ink-soft hover:text-pine">Mi cuenta</a>
+        <button type="button" (click)="auth.logout()" class="px-3 py-2.5 text-xs uppercase tracking-[0.2em] text-ink-soft hover:text-wine">Cerrar sesión</button>
       </nav>
 
       @if (mensaje()) { <p class="mt-5 text-sm bg-blush/60 rounded-lg px-4 py-3" role="status">{{ mensaje() }}</p> }
