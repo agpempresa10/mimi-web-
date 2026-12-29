@@ -46,6 +46,19 @@ public class PedidoClienteService {
         }, () -> log.debug("Pago de un pedido que no está guardado: {}", referencia));
     }
 
+    /** Si el pedido seguía pendiente de pago, lo marca como cancelado y devuelve sus líneas (para reponer las unidades). */
+    @Transactional
+    public List<PedidoCliente.Linea> cancelarPendiente(String referencia) {
+        return repo.findByReferencia(referencia)
+                .filter(p -> "pendiente".equals(p.getEstado()))
+                .map(p -> {
+                    p.setEstado("cancelado");
+                    repo.save(p);
+                    return List.copyOf(p.getLineas());
+                })
+                .orElse(List.of());
+    }
+
     @Transactional(readOnly = true)
     public List<PedidoDto> deUsuario(Long usuarioId) {
         return repo.findByUsuarioIdOrderByCreadoEnDesc(usuarioId).stream()

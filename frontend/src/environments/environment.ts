@@ -8,5 +8,7 @@ export const environment = {
   // Número de WhatsApp de la tienda con prefijo, sin espacios ni "+".
   // Si se deja vacío, el botón flotante abre los mensajes de Instagram.
   whatsapp: '34608621647',
+  /** Opiniones de ejemplo en "Clientas MiMi" mientras no haya reales (quitar antes de abrir la tienda). */
+  opinionesEjemplo: true,
   instagram: 'mimi_modaycomplementos',
 };

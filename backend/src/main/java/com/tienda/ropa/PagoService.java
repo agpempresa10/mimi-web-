@@ -24,6 +24,8 @@ import java.util.Map;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.tienda.ropa.catalogo.CatalogoService;
+import com.tienda.ropa.cuenta.PedidoCliente;
 import com.tienda.ropa.cuenta.PedidoClienteService;
 import com.tienda.ropa.cuenta.Usuario;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,6 +49,7 @@ public class PagoService {
     private static final int MAX_PEDIDOS_DEMO = 500;
 
     private final TiendaProperties tienda;
+    private final CatalogoService catalogo;
     private final String claveSecreta;
     private final String secretoWebhook;
     /** Guarda los pedidos para "Mis pedidos" (opcional: en las pruebas unitarias puede no haberlo). */
@@ -61,10 +64,11 @@ public class PagoService {
                 }
             });
 
-    public PagoService(TiendaProperties tienda,
+    public PagoService(TiendaProperties tienda, CatalogoService catalogo,
                        @Value("${stripe.secret-key:}") String claveSecreta,
                        @Value("${stripe.webhook-secret:}") String secretoWebhook) {
         this.tienda = tienda;
+        this.catalogo = catalogo;
         this.claveSecreta = claveSecreta == null ? "" : claveSecreta.trim();
         this.secretoWebhook = secretoWebhook == null ? "" : secretoWebhook.trim();
         if (modoDemo()) {
@@ -86,10 +90,10 @@ public class PagoService {
     /** Valida el carrito contra el catálogo y calcula los importes. */
     public Pedido construirPedido(PedidoRequest req) {
         List<Pedido.Linea> lineas = new ArrayList<>();
-        // Unidades pedidas por producto (sumando tallas y colores) para no vender más de lo que hay
-        Map<Integer, Integer> unidades = new HashMap<>();
+        // Unidades pedidas por color y talla (sumando líneas repetidas) para no vender más de lo que hay
+        Map<String, Integer> unidades = new HashMap<>();
         for (PedidoRequest.Linea l : req.lineas()) {
-            Producto p = Catalogo.buscar(l.productoId())
+            Producto p = catalogo.buscar(l.productoId())
                     .orElseThrow(() -> new PedidoInvalidoException("Hay un producto en tu carrito que ya no está disponible."));
             if (!p.tallas().contains(l.talla())) {
                 throw new PedidoInvalidoException("La talla " + l.talla() + " de «" + p.nombre() + "» ya no está disponible.");
@@ -98,13 +102,17 @@ public class PagoService {
             if (!colorValido) {
                 throw new PedidoInvalidoException("El color " + l.color() + " de «" + p.nombre() + "» ya no está disponible.");
             }
-            int pedidas = unidades.merge(p.id(), l.cantidad(), Integer::sum);
-            if (p.stock() <= 0) {
-                throw new PedidoInvalidoException("«" + p.nombre() + "» está agotado.");
+            Producto.Variante v = p.variantes().stream()
+                    .filter(x -> x.color().equals(l.color()) && x.talla().equals(l.talla()))
+                    .findFirst()
+                    .orElseThrow(() -> new PedidoInvalidoException("«" + p.nombre() + "» no está disponible en " + l.color() + ", talla " + l.talla() + "."));
+            int pedidas = unidades.merge(p.id() + "|" + l.color() + "|" + l.talla(), l.cantidad(), Integer::sum);
+            if (v.unidades() <= 0) {
+                throw new PedidoInvalidoException("«" + p.nombre() + "» (" + l.color() + ", talla " + l.talla() + ") está agotado.");
             }
-            if (pedidas > p.stock()) {
-                throw new PedidoInvalidoException("Solo quedan " + p.stock() + (p.stock() == 1 ? " unidad" : " unidades")
-                        + " de «" + p.nombre() + "». Ajusta la cantidad en tu bolsa.");
+            if (pedidas > v.unidades()) {
+                throw new PedidoInvalidoException("Solo quedan " + v.unidades() + (v.unidades() == 1 ? " unidad" : " unidades")
+                        + " de «" + p.nombre() + "» (" + l.color() + ", talla " + l.talla() + "). Ajusta la cantidad en tu bolsa.");
             }
             lineas.add(new Pedido.Linea(p, l.talla(), l.color(), l.cantidad(), euros(p.precio())));
         }
@@ -121,18 +129,21 @@ public class PagoService {
     /** Igual que {@link #iniciarPago(Pedido)}, pero si hay clienta con sesión el pedido queda en su cuenta. */
     public String iniciarPago(Pedido pedido, Usuario usuario) {
         if (modoDemo()) {
+            descontarStock(pedido);
             String id = PREFIJO_DEMO + pedido.referencia();
             pedidosDemo.put(id, new EstadoPago(pedido.referencia(), "pagado", null, pedido.total(), true));
             guardarPedido(pedido, usuario, "pagado");
             log.info("[DEMO] Pedido {} simulado por {} € · {}", pedido.referencia(), pedido.total(), resumen(pedido));
             return base() + "/pedido/confirmado?session_id=" + id;
         }
+        descontarStock(pedido);
         try {
             Session sesion = Session.create(parametros(pedido, usuario == null ? null : usuario.getEmail()), opciones(pedido.referencia()));
             log.info("Sesión de pago {} creada para el pedido {} ({} €)", sesion.getId(), pedido.referencia(), pedido.total());
             guardarPedido(pedido, usuario, "pendiente");
             return sesion.getUrl();
         } catch (StripeException e) {
+            reponerStock(pedido);
             log.error("Stripe ha rechazado la creación del pago: {}", e.getMessage());
             throw new PagoNoDisponibleException(
                     "No hemos podido conectar con la pasarela de pago. Inténtalo de nuevo en unos minutos.", e);
@@ -191,10 +202,38 @@ public class PagoService {
                     log.info("Pedido {} pendiente de confirmar el pago", s.getClientReferenceId());
                 }
             }
+            case "checkout.session.expired" -> {
+                if (pedidosCliente != null) {
+                    try {
+                        for (PedidoCliente.Linea l : pedidosCliente.cancelarPendiente(s.getClientReferenceId())) {
+                            catalogo.reponer(l.getProductoId(), l.getColor(), l.getTalla(), l.getCantidad());
+                        }
+                    } catch (RuntimeException ex) {
+                        log.error("No se pudieron devolver las unidades del pedido {}: {}", s.getClientReferenceId(), ex.getMessage());
+                    }
+                }
+            }
             case "checkout.session.async_payment_failed" ->
                     log.warn("Ha fallado el pago del pedido {}", s.getClientReferenceId());
             default -> log.debug("Evento de Stripe ignorado: {}", evento.getType());
         }
+    }
+
+    /** Reserva las unidades del pedido. Si alguna ya no está, devuelve las anteriores y avisa. */
+    private void descontarStock(Pedido pedido) {
+        List<Pedido.Linea> hechas = new ArrayList<>();
+        for (Pedido.Linea l : pedido.lineas()) {
+            if (!catalogo.descontar(l.producto().id(), l.color(), l.talla(), l.cantidad())) {
+                for (Pedido.Linea h : hechas) catalogo.reponer(h.producto().id(), h.color(), h.talla(), h.cantidad());
+                throw new PedidoInvalidoException("«" + l.producto().nombre() + "» (" + l.color() + ", talla " + l.talla()
+                        + ") se acaba de agotar. Ajusta tu bolsa.");
+            }
+            hechas.add(l);
+        }
+    }
+
+    private void reponerStock(Pedido pedido) {
+        for (Pedido.Linea l : pedido.lineas()) catalogo.reponer(l.producto().id(), l.color(), l.talla(), l.cantidad());
     }
 
     private void guardarPedido(Pedido pedido, Usuario usuario, String estado) {

@@ -2,6 +2,7 @@ package com.tienda.ropa.cuenta;
 
 import com.tienda.ropa.TiendaProperties;
 import com.tienda.ropa.cuenta.Dtos.*;
+import com.tienda.ropa.opiniones.OpinionService;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -48,6 +49,7 @@ public class CuentaService {
     private final PedidoClienteRepo pedidos;
     private final PasswordEncoder encoder;
     private final TiendaProperties tienda;
+    private final OpinionService opiniones;
     /** Hash de mentira para que el login tarde lo mismo exista o no el email. */
     private final String hashFalso;
     /** Emails que son administradoras (admin.emails / ADMIN_EMAILS, separados por comas). */
@@ -56,13 +58,14 @@ public class CuentaService {
 
     public CuentaService(UsuarioRepo usuarios, DireccionRepo direcciones, TokenRepo tokens,
                          PedidoClienteRepo pedidos, PasswordEncoder encoder, TiendaProperties tienda,
-                         @Value("${admin.emails:}") String admins) {
+                         OpinionService opiniones, @Value("${admin.emails:}") String admins) {
         this.usuarios = usuarios;
         this.direcciones = direcciones;
         this.tokens = tokens;
         this.pedidos = pedidos;
         this.encoder = encoder;
         this.tienda = tienda;
+        this.opiniones = opiniones;
         this.hashFalso = encoder.encode("no-existe-" + RANDOM.nextLong());
         this.admins = Arrays.stream(admins.split(",")).map(CuentaService::normalizar).filter(e -> !e.isEmpty()).collect(java.util.stream.Collectors.toSet());
     }
@@ -192,6 +195,7 @@ public class CuentaService {
         }
         direcciones.borrarDeUsuario(u.getId());
         pedidos.desvincular(u.getId());
+        opiniones.borrarDeUsuario(u.getId());
         tokens.borrarDeUsuario(u.getId());
         usuarios.delete(u);
         log.info("Cuenta eliminada: {}", u.getEmail());

@@ -3,9 +3,8 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { MARCA } from '../../services/titulo.strategy';
 import { enlaceContacto } from '../../services/contacto';
-import { Producto, TIPOS_CALZADO, TIPOS_KIDS, TIPOS_ROPA, TiendaService, descuento } from '../../services/tienda.service';
+import { Producto, TiendaService, descuento } from '../../services/tienda.service';
 
-const SUBCATEGORIAS: Record<string, string[]> = { 'Ropa': TIPOS_ROPA, 'Calzado': TIPOS_CALZADO, 'MiMi Kids': TIPOS_KIDS };
 import { ProductoCard } from '../../components/producto-card/producto-card';
 
 type Orden = 'recomendados' | 'novedades' | 'precio-asc' | 'precio-desc' | 'descuento';
@@ -289,7 +288,7 @@ export class Tienda implements OnInit {
 
   /** Subcategorías: las fijas de cada categoría (aunque aún no tengan productos) más las que aparezcan en el catálogo. */
   tipos = computed(() => {
-    const fijas = SUBCATEGORIAS[this.categoria() ?? ''] ?? [];
+    const fijas = this.tienda.tipos()[this.categoria() ?? ''] ?? [];
     const delCatalogo = this.seccion().map(p => p.tipo).filter((t): t is string => !!t && !fijas.includes(t)).sort();
     return [...fijas, ...delCatalogo];
   });

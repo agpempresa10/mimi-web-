@@ -10,7 +10,7 @@ export interface LineaCarrito {
   tonoA: string;
   tonoB: string;
   imagen?: string | null;
-  /** Unidades disponibles del producto (en total, sumando tallas y colores). */
+  /** Unidades disponibles de esta prenda en este color y esta talla. */
   stock?: number;
   cantidad: number;
 }
@@ -38,19 +38,21 @@ export class CarritoService {
     }
   }
 
-  /** Unidades de un producto que ya hay en la bolsa (todas sus tallas y colores). */
-  unidadesDe(productoId: number) {
-    return this.lineas().filter(l => l.productoId === productoId).reduce((t, l) => t + l.cantidad, 0);
+  /** Unidades de una prenda (en un color y talla, si se indican) que ya hay en la bolsa. */
+  unidadesDe(productoId: number, color?: string, talla?: string) {
+    return this.lineas()
+      .filter(l => l.productoId === productoId && (color === undefined || l.color === color) && (talla === undefined || l.talla === talla))
+      .reduce((t, l) => t + l.cantidad, 0);
   }
 
   /** ¿Se puede añadir una unidad más de este producto sin pasar del stock? */
-  quedanParaAnadir(productoId: number, stock: number | undefined) {
-    return stock === undefined || this.unidadesDe(productoId) < stock;
+  quedanParaAnadir(productoId: number, stock: number | undefined, color?: string, talla?: string) {
+    return stock === undefined || this.unidadesDe(productoId, color, talla) < stock;
   }
 
   /** Añade una unidad. Devuelve false si no queda stock para añadirla. */
   anadir(nueva: NuevaLinea): boolean {
-    if (!this.quedanParaAnadir(nueva.productoId, nueva.stock)) return false;
+    if (!this.quedanParaAnadir(nueva.productoId, nueva.stock, nueva.color, nueva.talla)) return false;
     const existente = this.lineas().find(l => this.misma(l, nueva));
     if (existente && existente.cantidad >= MAX_UNIDADES) return false;
     this.lineas.update(ls => existente
@@ -63,7 +65,7 @@ export class CarritoService {
 
   /** ¿Se puede subir la cantidad de esta línea? (límite por línea y stock del producto) */
   puedeSumar(linea: LineaCarrito) {
-    return linea.cantidad < MAX_UNIDADES && this.quedanParaAnadir(linea.productoId, linea.stock);
+    return linea.cantidad < MAX_UNIDADES && this.quedanParaAnadir(linea.productoId, linea.stock, linea.color, linea.talla);
   }
 
   cambiarCantidad(linea: LineaCarrito, delta: number) {

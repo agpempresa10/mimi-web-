@@ -1,7 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TIENDA_FISICA } from '../../services/tienda.service';
 import { enlaceContacto } from '../../services/contacto';
+import { PortadaService } from '../../services/portada.service';
 
 /** Sobre nosotras: la historia de MiMi (texto facilitado por la tienda). */
 @Component({
@@ -18,7 +19,7 @@ import { enlaceContacto } from '../../services/contacto';
           </h1>
           <p class="mt-6 text-lg text-ink-soft">Una historia de moda, ilusión y estilo.</p>
         </div>
-        <img src="/img/logo-mimi.webp" alt="Logo de MiMi moda y complementos y MiMi Kids" width="320" height="320"
+        <img [src]="portada.url(13)" alt="Logo de MiMi moda y complementos y MiMi Kids" width="320" height="320"
              class="w-56 h-56 md:w-80 md:h-80 rounded-full shadow-xl mx-auto bg-white">
       </div>
     </section>
@@ -37,7 +38,7 @@ import { enlaceContacto } from '../../services/contacto';
       </div>
       <figure class="md:sticky md:top-32">
         <div class="relative aspect-[4/5] max-w-sm mx-auto overflow-hidden rounded-[2rem] shadow-xl">
-          <img src="/img/escaparate.jpg" alt="Escaparate de la tienda MiMi" loading="lazy" decoding="async"
+          <img [src]="portada.url(10)" alt="Escaparate de la tienda MiMi" loading="lazy" decoding="async"
                class="absolute inset-0 w-full h-full object-cover">
         </div>
         <figcaption class="mt-3 text-center text-xs uppercase tracking-widest text-ink-soft">Nuestra tienda · {{ tienda.direccion }}</figcaption>
@@ -47,7 +48,7 @@ import { enlaceContacto } from '../../services/contacto';
     <!-- Dos mundos -->
     <section class="max-w-6xl mx-auto px-5 mt-20 grid sm:grid-cols-2 gap-4">
       <a routerLink="/tienda" [queryParams]="{ categoria: 'Ropa' }" class="group relative aspect-[4/3] overflow-hidden rounded-3xl flex items-end p-6">
-        <img src="/img/productos/25.jpg" alt="" loading="lazy" decoding="async"
+        <img [src]="portada.url(11)" alt="" loading="lazy" decoding="async"
              class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
         <span class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent"></span>
         <span class="relative text-white">
@@ -56,7 +57,7 @@ import { enlaceContacto } from '../../services/contacto';
         </span>
       </a>
       <a routerLink="/tienda" [queryParams]="{ categoria: 'MiMi Kids' }" class="group relative aspect-[4/3] overflow-hidden rounded-3xl flex items-end p-6">
-        <img src="/img/productos/13.jpg" alt="" loading="lazy" decoding="async"
+        <img [src]="portada.url(12)" alt="" loading="lazy" decoding="async"
              class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
         <span class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent"></span>
         <span class="relative text-white">
@@ -91,5 +92,6 @@ import { enlaceContacto } from '../../services/contacto';
 })
 export class SobreNosotras {
   tienda = TIENDA_FISICA;
+  portada = inject(PortadaService);
   whatsapp = enlaceContacto();
 }

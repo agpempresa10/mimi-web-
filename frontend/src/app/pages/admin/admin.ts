@@ -2,14 +2,19 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { OpinionAdmin, OpinionesService } from '../../services/opiniones.service';
+import { PrendasAdmin } from './prendas-admin';
+import { OpinionManual } from './opinion-manual';
+import { PortadaAdmin } from './portada-admin';
+import { Estrellas } from '../../components/estrellas/estrellas';
 import { AuthService, ESTADOS_PEDIDO, PedidoAdmin, ResumenAdmin, UsuarioAdmin, mensajeError } from '../../services/auth.service';
 
-type Pestana = 'resumen' | 'pedidos' | 'usuarias';
+type Pestana = 'resumen' | 'pedidos' | 'usuarias' | 'opiniones' | 'prendas' | 'portada';
 
 /** Panel de administración: resumen, pedidos y usuarias. */
 @Component({
   selector: 'app-admin',
-  imports: [FormsModule, RouterLink, CurrencyPipe, DatePipe],
+  imports: [FormsModule, RouterLink, CurrencyPipe, DatePipe, Estrellas, PrendasAdmin, OpinionManual, PortadaAdmin],
   template: `
     <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-6">
       <p class="font-script text-3xl text-pine">Administración</p>
@@ -21,7 +26,8 @@ type Pestana = 'resumen' | 'pedidos' | 'usuarias';
                   class="px-5 py-2.5 text-xs uppercase tracking-[0.2em] border rounded-full transition"
                   [class]="pestana() === p.id ? 'bg-ink text-white border-ink' : 'border-ink/20 hover:border-ink'">{{ p.texto }}</button>
         }
-        <a routerLink="/cuenta" class="px-5 py-2.5 text-xs uppercase tracking-[0.2em] text-ink-soft hover:text-pine">← Mi cuenta</a>
+        <a routerLink="/" class="px-5 py-2.5 rounded-full border border-ink/25 text-xs uppercase tracking-[0.2em] hover:border-ink">← Volver a la tienda</a>
+        <a routerLink="/cuenta" class="px-3 py-2.5 text-xs uppercase tracking-[0.2em] text-ink-soft hover:text-pine">Mi cuenta</a>
       </nav>
 
       @if (mensaje()) { <p class="mt-5 text-sm bg-blush/60 rounded-lg px-4 py-3" role="status">{{ mensaje() }}</p> }
@@ -104,6 +110,49 @@ type Pestana = 'resumen' | 'pedidos' | 'usuarias';
           }
         }
 
+        <!-- PRENDAS -->
+        @if (pestana() === 'prendas') { <app-prendas-admin /> }
+        @if (pestana() === 'portada') { <app-portada-admin /> }
+
+        <!-- OPINIONES -->
+        @if (pestana() === 'opiniones' && !cargando()) {
+          @if (nuevaOpinion()) {
+            <app-opinion-manual (cerrar)="cerrarNueva($event)" />
+          } @else {
+            <button type="button" (click)="nuevaOpinion.set(true)" class="mb-6 btn btn-dark px-6 h-11 uppercase tracking-[0.2em] text-xs">+ Añadir opinión de clienta</button>
+          }
+          @if (opiniones().length === 0) {
+            <p class="text-ink-soft">Todavía no hay opiniones.</p>
+          } @else {
+            <div class="space-y-4">
+              @for (o of opiniones(); track o.id) {
+                <article class="border border-stone bg-white/70 rounded-xl p-5">
+                  <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <p class="text-sm font-medium tracking-wide uppercase">{{ o.producto }}</p>
+                      <p class="text-xs text-ink-soft">{{ o.nombre }} @if (o.email) { · {{ o.email }} } · {{ o.fecha | date: 'd MMM y, HH:mm' }}</p>
+                    </div>
+                    <span class="text-xs uppercase tracking-[0.15em] px-3 py-1 rounded-full" [class]="o.estado === 'APROBADA' ? 'bg-pine/15 text-pine' : 'bg-blush text-wine'">{{ o.estado === 'APROBADA' ? 'Publicada' : 'Pendiente' }}</span>
+                  </div>
+                  <div class="mt-2"><app-estrellas [valor]="o.estrellas" /></div>
+                  <p class="mt-2 text-sm whitespace-pre-line">{{ o.texto }}</p>
+                  <div class="mt-3 flex flex-wrap gap-2">
+                    @for (f of o.fotos; track f) {
+                      @if (fotoUrls()[f]) { <img [src]="fotoUrls()[f]" alt="Foto de la opinión" class="w-24 h-32 object-cover rounded-lg"> }
+                    }
+                  </div>
+                  <div class="mt-4 flex gap-3">
+                    @if (o.estado !== 'APROBADA') {
+                      <button type="button" (click)="aprobar(o)" class="btn btn-dark px-5 h-10 uppercase tracking-[0.2em] text-xs">Aprobar</button>
+                    }
+                    <button type="button" (click)="borrarOpinion(o)" class="px-5 h-10 border border-red-700/50 text-red-700 rounded-full uppercase tracking-[0.2em] text-xs hover:bg-red-50">Eliminar</button>
+                  </div>
+                </article>
+              }
+            </div>
+          }
+        }
+
         <!-- USUARIAS -->
         @if (pestana() === 'usuarias') {
           <form class="flex gap-3 mb-5 max-w-md" (ngSubmit)="buscar()" novalidate>
@@ -157,11 +206,19 @@ type Pestana = 'resumen' | 'pedidos' | 'usuarias';
 })
 export class Admin implements OnInit {
   auth = inject(AuthService);
+  private opSrv = inject(OpinionesService);
+  opiniones = signal<OpinionAdmin[]>([]);
+  nuevaOpinion = signal(false);
+  cerrarNueva(guardada: boolean) { this.nuevaOpinion.set(false); if (guardada) this.ir('opiniones'); }
+  fotoUrls = signal<Record<number, string>>({});
 
   pestanas: { id: Pestana; texto: string }[] = [
     { id: 'resumen', texto: 'Resumen' },
     { id: 'pedidos', texto: 'Pedidos' },
+    { id: 'prendas', texto: 'Prendas' },
     { id: 'usuarias', texto: 'Usuarias' },
+    { id: 'opiniones', texto: 'Opiniones' },
+    { id: 'portada', texto: 'Portada y fotos' },
   ];
   estados = ESTADOS_PEDIDO;
   pestana = signal<Pestana>('resumen');
@@ -188,6 +245,14 @@ export class Admin implements OnInit {
     if (p === 'resumen') this.cargar(async () => this.resumen.set(await this.auth.adminResumen()));
     if (p === 'pedidos') this.cargar(async () => this.pedidos.set(await this.auth.adminPedidos()));
     if (p === 'usuarias') this.buscar();
+    if (p === 'opiniones') this.cargar(async () => {
+      const l = await this.opSrv.adminLista();
+      this.opiniones.set(l);
+      for (const o of l) for (const f of o.fotos) {
+        if (this.fotoUrls()[f]) continue;
+        this.opSrv.adminFoto(f).then(u => this.fotoUrls.update(m => ({ ...m, [f]: u }))).catch(() => {});
+      }
+    });
   }
 
   buscar() { this.cargar(async () => this.usuarias.set(await this.auth.adminUsuarios(this.q))); }
@@ -208,6 +273,25 @@ export class Admin implements OnInit {
       this.error.set(mensajeError(e));
       this.pedidos.update(l => [...l]);
     }
+  }
+
+  async aprobar(o: OpinionAdmin) {
+    this.mensaje.set(''); this.error.set('');
+    try {
+      await this.opSrv.adminAprobar(o.id);
+      this.opiniones.update(l => l.map(x => x.id === o.id ? { ...x, estado: 'APROBADA' as const } : x));
+      this.mensaje.set('Opinión publicada.');
+    } catch (e) { this.error.set(mensajeError(e)); }
+  }
+
+  async borrarOpinion(o: OpinionAdmin) {
+    if (!confirm('¿Eliminar esta opinión y sus fotos? No se puede deshacer.')) return;
+    this.mensaje.set(''); this.error.set('');
+    try {
+      await this.opSrv.adminEliminar(o.id);
+      this.opiniones.update(l => l.filter(x => x.id !== o.id));
+      this.mensaje.set('Opinión eliminada.');
+    } catch (e) { this.error.set(mensajeError(e)); }
   }
 
   async cambiarRol(u: UsuarioAdmin, rol: string) {

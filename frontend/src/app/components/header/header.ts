@@ -4,7 +4,7 @@ import { CurrencyPipe } from '@angular/common';
 import { CarritoService } from '../../services/carrito.service';
 import { FavoritosService } from '../../services/favoritos.service';
 import { AuthService } from '../../services/auth.service';
-import { CATEGORIAS, Producto, TIENDA_FISICA, TIPOS_CALZADO, TIPOS_KIDS, TIPOS_ROPA, TiendaService } from '../../services/tienda.service';
+import { CATEGORIAS, Producto, TIENDA_FISICA, TiendaService } from '../../services/tienda.service';
 import { enlaceContacto } from '../../services/contacto';
 import { Logo } from '../logo/logo';
 
@@ -21,13 +21,14 @@ import { Logo } from '../logo/logo';
                     [attr.aria-label]="menuAbierto() ? 'Cerrar menú' : 'Abrir menú'" [attr.aria-expanded]="menuAbierto()" aria-controls="menu-movil">
               {{ menuAbierto() ? 'close' : 'menu' }}
             </button>
+            <button class="md:hidden lg:hidden material-symbols-outlined w-10 h-10 grid place-items-center" (click)="buscarMovil.set(!buscarMovil())" aria-label="Buscar">search</button>
             <nav class="hidden lg:flex items-center gap-5 xl:gap-6 text-[12px] xl:text-[13px] uppercase tracking-[0.15em] text-ink" aria-label="Principal">
               <a routerLink="/tienda" [queryParams]="{ novedades: 1 }" class="relative hover:text-pine transition-colors after:absolute after:left-0 after:-bottom-1.5 after:h-px after:w-0 after:bg-pine after:transition-all after:duration-300 hover:after:w-full whitespace-nowrap" (mouseenter)="mega.set(false)">Novedades</a>
               <button class="uppercase tracking-[0.18em] hover:text-pine flex items-center gap-0.5 transition-colors" (mouseenter)="mega.set(true)" (click)="mega.set(!mega())"
                       [attr.aria-expanded]="mega()">
                 Tienda <span class="material-symbols-outlined" style="font-size:18px" aria-hidden="true">expand_more</span>
               </button>
-              <a routerLink="/" fragment="opiniones" class="relative hover:text-pine transition-colors after:absolute after:left-0 after:-bottom-1.5 after:h-px after:w-0 after:bg-pine after:transition-all after:duration-300 hover:after:w-full whitespace-nowrap" (mouseenter)="mega.set(false)"><span class="block text-center leading-[1.25] text-[10px] xl:text-[11px]">Valoraciones<br>y opiniones</span></a>
+              <a routerLink="/opiniones" class="relative hover:text-pine transition-colors after:absolute after:left-0 after:-bottom-1.5 after:h-px after:w-0 after:bg-pine after:transition-all after:duration-300 hover:after:w-full whitespace-nowrap" (mouseenter)="mega.set(false)"><span class="block text-center leading-[1.25] text-[10px] xl:text-[11px]">Valoraciones<br>y opiniones</span></a>
               <a routerLink="/tienda" [queryParams]="{ categoria: 'MiMi Kids' }" class="relative hover:text-pine transition-colors after:absolute after:left-0 after:-bottom-1.5 after:h-px after:w-0 after:bg-pine after:transition-all after:duration-300 hover:after:w-full whitespace-nowrap" (mouseenter)="mega.set(false)">MiMi Kids</a>
               <a routerLink="/sobre-nosotras" class="relative hover:text-pine transition-colors after:absolute after:left-0 after:-bottom-1.5 after:h-px after:w-0 after:bg-pine after:transition-all after:duration-300 hover:after:w-full whitespace-nowrap" (mouseenter)="mega.set(false)">Sobre nosotros</a>
             </nav>
@@ -72,9 +73,8 @@ import { Logo } from '../logo/logo';
             <button class="hidden md:flex hover:text-pine transition-colors" (mousedown)="$event.preventDefault()" (click)="buscarAbierto.set(!buscarAbierto())" aria-label="Buscar">
               <span class="material-symbols-outlined" aria-hidden="true">search</span>
             </button>
-            <button class="md:hidden material-symbols-outlined" (click)="buscarMovil.set(!buscarMovil())" aria-label="Buscar">search</button>
             @if (auth.usuario(); as u) {
-              <a routerLink="/cuenta" class="flex hover:opacity-80" [attr.aria-label]="'Mi cuenta, ' + u.nombre" title="Mi cuenta">
+              <a [routerLink]="auth.esAdmin() ? '/admin' : '/cuenta'" class="flex hover:opacity-80" [attr.aria-label]="(auth.esAdmin() ? 'Panel de administración, ' : 'Mi cuenta, ') + u.nombre" [title]="auth.esAdmin() ? 'Panel de administración' : 'Mi cuenta'">
                 <span class="w-8 h-8 rounded-full bg-pine text-white grid place-items-center text-sm font-medium" aria-hidden="true">{{ auth.inicial() }}</span>
               </a>
             } @else {
@@ -174,7 +174,7 @@ import { Logo } from '../logo/logo';
 
       <!-- Franja negra de ofertas -->
       <a routerLink="/tienda" [queryParams]="{ ofertas: 1 }" class="block bg-ink text-white text-center py-2 px-4 hover:bg-wine transition-colors">
-        <span class="font-display text-base sm:text-lg tracking-[0.12em] uppercase">Descuentos hasta 20%</span>
+        <span class="font-display text-base sm:text-lg tracking-[0.12em] uppercase">Descuentos hasta {{ tienda.descuentoMax() }}%</span>
       </a>
 
       <!-- Menú móvil -->
@@ -187,6 +187,7 @@ import { Logo } from '../logo/logo';
           @for (c of coleccionesMovil; track c) {
             <a routerLink="/tienda" [queryParams]="{ categoria: c }">{{ c }}</a>
           }
+          <a routerLink="/opiniones">Valoraciones y opiniones</a>
           <a routerLink="/favoritos">Favoritos</a>
           @if (auth.usuario()) {
             <a routerLink="/cuenta">Mi cuenta</a>
@@ -210,7 +211,7 @@ export class Header implements OnInit {
   carrito = inject(CarritoService);
   favs = inject(FavoritosService);
   auth = inject(AuthService);
-  private tienda = inject(TiendaService);
+  tienda = inject(TiendaService);
   private router = inject(Router);
 
   menuAbierto = signal(false);
@@ -221,9 +222,9 @@ export class Header implements OnInit {
   destacados = signal<Producto[]>([]);
 
   coleccionesMovil = CATEGORIAS;
-  tiposRopa = TIPOS_ROPA;
-  tiposCalzado = TIPOS_CALZADO;
-  tiposKids = TIPOS_KIDS;
+  get tiposRopa() { return this.tienda.tipos()['Ropa'] ?? []; }
+  get tiposCalzado() { return this.tienda.tipos()['Calzado'] ?? []; }
+  get tiposKids() { return this.tienda.tipos()['MiMi Kids'] ?? []; }
   mapa = TIENDA_FISICA.mapa;
   whatsapp = enlaceContacto();
 

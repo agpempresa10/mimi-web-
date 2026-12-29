@@ -31,6 +31,8 @@ export const routes: Routes = [
   { path: 'carrito', title: 'Tu bolsa', loadComponent: () => import('./pages/carrito/carrito').then(m => m.Carrito) },
   { path: 'pedido/confirmado', title: 'Pedido confirmado', loadComponent: () => import('./pages/pedido/pedido-confirmado').then(m => m.PedidoConfirmado) },
   { path: 'cuenta', title: 'Mi cuenta', canActivate: [soloConSesion], loadComponent: () => import('./pages/cuenta/cuenta').then(m => m.Cuenta) },
+  { path: 'opiniones', title: 'Valoraciones y opiniones', loadComponent: () => import('./pages/opiniones/opiniones').then(m => m.Opiniones) },
+  { path: 'opinion', title: 'Comparte tu look', canActivate: [soloConSesion], loadComponent: () => import('./pages/opinion-nueva/opinion-nueva').then(m => m.OpinionNueva) },
   { path: 'admin', title: 'Administración', canActivate: [soloAdmin], loadComponent: () => import('./pages/admin/admin').then(m => m.Admin) },
   { path: 'restablecer', title: 'Nueva contraseña', loadComponent: () => import('./pages/cuenta/restablecer').then(m => m.Restablecer) },
   { path: 'envios-y-devoluciones', title: 'Envíos y devoluciones', data: { pagina: 'envios' }, loadComponent: legal },

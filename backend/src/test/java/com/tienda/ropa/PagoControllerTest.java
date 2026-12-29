@@ -85,15 +85,15 @@ class PagoControllerTest {
 
     @Test
     void noSePuedeComprarMasDelStock() throws Exception {
-        // Producto 15 (bota slouchy) tiene stock 2
+        // Producto 15 (bota slouchy): 2 unidades en cada talla
         mvc.perform(post("/api/pagos/checkout").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"lineas\":[{\"productoId\":15,\"talla\":\"38\",\"color\":\"Marrón chocolate\",\"cantidad\":3}]}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value(org.hamcrest.Matchers.containsString("Solo quedan 2 unidades")));
-        // Repartido en dos tallas también cuenta
+        // Repartido en dos líneas de la misma talla también cuenta
         mvc.perform(post("/api/pagos/checkout").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"lineas\":[{\"productoId\":15,\"talla\":\"38\",\"color\":\"Marrón chocolate\",\"cantidad\":2},"
-                                + "{\"productoId\":15,\"talla\":\"39\",\"color\":\"Marrón chocolate\",\"cantidad\":1}]}"))
+                                + "{\"productoId\":15,\"talla\":\"38\",\"color\":\"Marrón chocolate\",\"cantidad\":1}]}"))
                 .andExpect(status().isBadRequest());
         // Justo el stock disponible sí se puede
         mvc.perform(post("/api/pagos/checkout").contentType(MediaType.APPLICATION_JSON)

@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CurrencyPipe } from '@angular/common';
-import { Color, Producto, descuento } from '../../services/tienda.service';
+import { Color, Producto, descuento, unidadesVariante } from '../../services/tienda.service';
 import { CarritoService } from '../../services/carrito.service';
 import { FavoritosService } from '../../services/favoritos.service';
 
@@ -66,7 +66,8 @@ import { FavoritosService } from '../../services/favoritos.service';
                 }
               } @else {
                 @for (t of producto().tallas; track t) {
-                  <button (click)="anadir(t)" [attr.aria-label]="'Talla ' + t" class="min-w-9 h-9 px-2 border border-ink/25 text-xs hover:bg-ink hover:text-white">{{ t }}</button>
+                  <button (click)="anadir(t)" [disabled]="agotada(t)" [attr.aria-label]="'Talla ' + t + (agotada(t) ? ' (agotada)' : '')"
+                          class="min-w-9 h-9 px-2 border border-ink/25 text-xs hover:bg-ink hover:text-white disabled:opacity-35 disabled:line-through disabled:hover:bg-transparent disabled:hover:text-ink">{{ t }}</button>
                 }
               }
             </div>
@@ -126,6 +127,11 @@ export class ProductoCard {
   aviso = signal<string | null>(null);
   dto = computed(() => descuento(this.producto()));
 
+  agotada(t: string) {
+    const p = this.producto();
+    return unidadesVariante(p, (this.color() ?? p.colores[0])?.nombre, t) <= 0;
+  }
+
   rapido() {
     const p = this.producto();
     this.color.set(p.colores.length === 1 ? p.colores[0] : null);
@@ -148,12 +154,12 @@ export class ProductoCard {
     const p = this.producto();
     const c = this.color() ?? p.colores[0];
     const ok = this.carrito.anadir({
-      productoId: p.id, nombre: p.nombre, precio: p.precio, imagen: p.imagen, stock: p.stock, talla,
+      productoId: p.id, nombre: p.nombre, precio: p.precio, imagen: p.imagen, stock: unidadesVariante(p, c?.nombre, talla), talla,
       color: c?.nombre ?? '', colorHex: c?.hex ?? '#ccc', tonoA: p.tonoA, tonoB: p.tonoB,
     });
     this.cerrar();
     if (!ok) {
-      this.aviso.set(`Ya tienes en tu bolsa las ${p.stock} unidades que quedan`);
+      this.aviso.set('Ya tienes en tu bolsa todas las unidades que quedan');
       setTimeout(() => this.aviso.set(null), 2500);
       return;
     }

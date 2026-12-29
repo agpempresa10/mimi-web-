@@ -1,6 +1,7 @@
 package com.tienda.ropa.cuenta;
 
 import com.tienda.ropa.cuenta.Dtos.*;
+import com.tienda.ropa.opiniones.OpinionService;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
@@ -22,12 +23,15 @@ public class AdminService {
     private final DireccionRepo direcciones;
     private final TokenRepo tokens;
     private final PedidoClienteRepo pedidos;
+    private final OpinionService opiniones;
 
-    public AdminService(UsuarioRepo usuarios, DireccionRepo direcciones, TokenRepo tokens, PedidoClienteRepo pedidos) {
+    public AdminService(UsuarioRepo usuarios, DireccionRepo direcciones, TokenRepo tokens, PedidoClienteRepo pedidos,
+                        OpinionService opiniones) {
         this.usuarios = usuarios;
         this.direcciones = direcciones;
         this.tokens = tokens;
         this.pedidos = pedidos;
+        this.opiniones = opiniones;
     }
 
     @Transactional(readOnly = true)
@@ -68,6 +72,7 @@ public class AdminService {
         Usuario u = usuarios.findById(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "No existe esa cuenta."));
         direcciones.borrarDeUsuario(id);
         pedidos.desvincular(id);
+        opiniones.borrarDeUsuario(id);
         tokens.borrarDeUsuario(id);
         usuarios.delete(u);
     }

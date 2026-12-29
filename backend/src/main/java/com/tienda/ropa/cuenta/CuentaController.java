@@ -1,6 +1,8 @@
 package com.tienda.ropa.cuenta;
 
 import com.tienda.ropa.cuenta.Dtos.*;
+import com.tienda.ropa.catalogo.CatalogoController;
+import com.tienda.ropa.opiniones.OpinionController;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Map;
@@ -19,6 +21,9 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 
 /**
  * API de cuentas. Las rutas de /api/cuenta necesitan la cabecera
@@ -125,7 +130,7 @@ public class CuentaController {
 
     // ----- errores (solo de este controlador) -----
 
-    @RestControllerAdvice(assignableTypes = {CuentaController.class, AdminController.class})
+    @RestControllerAdvice(assignableTypes = {CuentaController.class, AdminController.class, OpinionController.class, CatalogoController.class, com.tienda.ropa.catalogo.PortadaController.class, com.tienda.ropa.catalogo.AjustesController.class})
     static class Errores {
 
         @ExceptionHandler(ApiException.class)
@@ -138,6 +143,16 @@ public class CuentaController {
             String msg = e.getBindingResult().getFieldErrors().stream().findFirst()
                     .map(f -> f.getDefaultMessage()).orElse("Revisa los datos.");
             return ResponseEntity.badRequest().body(Map.of("error", msg));
+        }
+
+        @ExceptionHandler(MaxUploadSizeExceededException.class)
+        ResponseEntity<Map<String, String>> grande(MaxUploadSizeExceededException e) {
+            return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body(Map.of("error", "Las fotos pesan demasiado. Prueba con menos fotos o más pequeñas."));
+        }
+
+        @ExceptionHandler({MissingServletRequestParameterException.class, MissingServletRequestPartException.class})
+        ResponseEntity<Map<String, String>> faltan(Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Revisa los datos."));
         }
 
         @ExceptionHandler(HttpMessageNotReadableException.class)

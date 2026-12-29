@@ -17,6 +17,7 @@ module.exports = {
       },
       fontFamily: {
         'display': ['"Cormorant Garamond"', 'Georgia', 'serif'],
+        'hero': ['"Bodoni Moda"', 'Georgia', 'serif'],
         'script': ['"Dancing Script"', 'cursive'],
         'sans': ['Jost', 'sans-serif'],
       },

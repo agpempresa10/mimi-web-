@@ -6,22 +6,31 @@ import { enlaceContacto } from '../../services/contacto';
 import { CarritoService } from '../../services/carrito.service';
 import { AutoPasarela } from '../../components/carrusel-productos/auto-pasarela';
 import { CarruselProductos } from '../../components/carrusel-productos/carrusel-productos';
+import { Estrellas } from '../../components/estrellas/estrellas';
+import { OpinionDetalle } from '../../components/opinion-detalle/opinion-detalle';
+import { environment } from '../../../environments/environment';
+import { EJEMPLOS } from '../../services/opiniones-ejemplo';
+import { PortadaService } from '../../services/portada.service';
+import { Opinion, OpinionesService } from '../../services/opiniones.service';
+
+
+
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, CurrencyPipe, CarruselProductos, AutoPasarela],
+  imports: [RouterLink, CurrencyPipe, CarruselProductos, AutoPasarela, Estrellas, OpinionDetalle],
   template: `
     <!-- 1. Portada a dos fotos -->
-    <section class="relative grid md:grid-cols-2">
-      @for (h of hero; track h.img) {
-        <div class="relative h-[70vh] md:h-[80vh] overflow-hidden bg-stone">
-          <img [src]="h.img" [alt]="h.alt" class="w-full h-full object-cover" [style.object-position]="h.pos">
+    <section class="relative grid" [class]="portada.modo() === 'dos' ? 'md:grid-cols-2' : ''">
+      @for (h of hero; track h.pos; let i = $index) {
+        <div class="relative h-[70vh] md:h-[80vh] overflow-hidden bg-stone" [class]="i === 1 ? (portada.modo() === 'dos' ? 'hidden md:block' : 'hidden') : ''">
+          <img [src]="portada.url(i + 1)" [alt]="h.alt" class="w-full h-full object-cover" [style.object-position]="h.pos">
         </div>
       }
       <!-- degradado para que se lea el texto -->
       <div class="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/70 via-black/30 to-transparent"></div>
       <div class="absolute inset-x-0 bottom-10 sm:bottom-14 flex flex-col items-center gap-5 px-4 text-center">
-        <p class="font-script text-5xl sm:text-6xl text-[#fbd9e1] [text-shadow:0_2px_12px_rgba(0,0,0,.55)]">Moda para todas las tallas</p>
+        <p class="font-script text-5xl sm:text-6xl text-white [text-shadow:0_2px_12px_rgba(0,0,0,.55)]">Moda para todas las tallas</p>
         <a routerLink="/tienda"
            class="group inline-flex items-center gap-3 rounded-full bg-blush hover:bg-white text-wine px-8 py-3 text-sm sm:text-base uppercase tracking-[0.2em] font-medium hover:gap-5 transition-all outline-none">
           Descubrir
@@ -48,7 +57,7 @@ import { CarruselProductos } from '../../components/carrusel-productos/carrusel-
     <!-- 3. Ofertas -->
     @if (ofertas().length) {
       <section class="pt-12">
-        <h2 class="text-center text-3xl sm:text-4xl uppercase">Descuentos hasta 20%</h2>
+        <h2 class="text-center text-3xl sm:text-4xl uppercase">Descuentos hasta {{ tienda.descuentoMax() }}%</h2>
         <app-carrusel-productos class="block mt-6" [productos]="ofertas()" />
         <div class="relative z-10 text-center -mt-5">
           <a routerLink="/tienda" [queryParams]="{ ofertas: 1 }" class="group inline-flex items-center gap-3 rounded-full bg-blush text-wine px-8 py-3 text-[11px] tracking-[0.25em] uppercase font-medium shadow-lg shadow-wine/20 hover:bg-white hover:gap-4 transition-all">Ver la selección con descuento<svg viewBox="0 0 24 24" class="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
@@ -89,21 +98,47 @@ import { CarruselProductos } from '../../components/carrusel-productos/carrusel-
       <h2 class="text-center text-5xl sm:text-7xl uppercase">Clientas MiMi</h2>
       <p class="text-center mt-4 text-[11px] tracking-[0.35em] uppercase text-pine">Inspírate con sus looks</p>
       <div autoPasarela class="mt-12 flex gap-4 overflow-x-auto snap-x snap-mandatory px-4 lg:px-10 pb-4 [scrollbar-width:thin]">
-        @for (p of chicas(); track p.id) {
-          <a [routerLink]="['/producto', p.id]" class="snap-start shrink-0 w-[70vw] sm:w-[40vw] lg:w-[20vw] group">
-            <div class="aspect-[3/4] overflow-hidden bg-stone">
-              <img [src]="p.imagen" [alt]="p.nombre" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
-            </div>
-            <p class="mt-4 text-[12px] tracking-[0.2em] uppercase">{{ p.nombre }}</p>
-            <p class="mt-1 text-sm">
-              @if (p.precioAntes) { <span class="line-through text-ink-soft mr-2">{{ p.precioAntes | currency: 'EUR' : 'symbol' : '1.2-2' }}</span> }
-              {{ p.precio | currency: 'EUR' : 'symbol' : '1.2-2' }}
-            </p>
-          </a>
+        @if (opiniones().length) {
+          @for (o of opiniones(); track o.id) {
+            <article class="snap-start shrink-0 w-[70vw] sm:w-[40vw] lg:w-[20vw] group bg-white border border-stone rounded-xl overflow-hidden flex flex-col">
+              <button type="button" (click)="verOpinion.set(o)" [attr.aria-label]="'Ver la opinión de ' + o.nombre" class="block w-full aspect-[4/5] overflow-hidden bg-stone">
+                <img [src]="opSrv.fotosDe(o)[0]" [alt]="o.producto" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+              </button>
+              <div class="p-4 flex flex-col flex-1">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-full bg-blush text-wine grid place-items-center text-sm font-medium" aria-hidden="true">{{ o.nombre.charAt(0).toUpperCase() }}</span>
+                  <span class="text-sm font-medium">{{ o.nombre }}</span>
+                </div>
+                <div class="mt-3"><app-estrellas [valor]="o.estrellas" /></div>
+                <p class="mt-2 text-sm text-ink-soft line-clamp-2">{{ o.texto }}</p>
+                <p class="mt-3 text-[11px] tracking-[0.2em] uppercase">{{ o.producto }}</p>
+                <button type="button" (click)="verOpinion.set(o)" class="mt-3 self-start text-[11px] uppercase tracking-[0.2em] underline underline-offset-4 hover:text-wine">Ver más</button>
+              </div>
+            </article>
+          }
+        } @else {
+          @for (p of chicas(); track p.id) {
+            <a [routerLink]="['/producto', p.id]" class="snap-start shrink-0 w-[70vw] sm:w-[40vw] lg:w-[20vw] group">
+              <div class="aspect-[3/4] overflow-hidden bg-stone">
+                <img [src]="p.imagen" [alt]="p.nombre" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+              </div>
+              <p class="mt-4 text-[12px] tracking-[0.2em] uppercase">{{ p.nombre }}</p>
+              <p class="mt-1 text-sm">
+                @if (p.precioAntes) { <span class="line-through text-ink-soft mr-2">{{ p.precioAntes | currency: 'EUR' : 'symbol' : '1.2-2' }}</span> }
+                {{ p.precio | currency: 'EUR' : 'symbol' : '1.2-2' }}
+              </p>
+            </a>
+          }
         }
       </div>
-      <p class="text-center mt-6 text-sm text-ink-soft">¿Te has comprado algo en MiMi? Etiquétanos en Instagram
-        <a href="https://www.instagram.com/mimi_modaycomplementos/" target="_blank" rel="noopener" class="underline">&#64;mimi_modaycomplementos</a></p>
+      <div class="mt-8 flex flex-col items-center gap-3 text-center">
+        <p class="font-display text-xl sm:text-2xl text-wine">¿Te has comprado algo en MiMi?</p>
+        <a routerLink="/opinion"
+           class="inline-flex items-center gap-1.5 text-wine text-[11px] uppercase tracking-[0.18em] underline-offset-4 hover:underline outline-none focus-visible:underline">
+          Haz clic aquí para subir <span aria-hidden="true">→</span>
+        </a>
+      </div>
+      @if (verOpinion(); as o) { <app-opinion-detalle [opinion]="o" (cerrar)="verOpinion.set(null)" /> }
     </section>
 
     <!-- 8. Sobre nosotras -->
@@ -114,7 +149,7 @@ import { CarruselProductos } from '../../components/carrusel-productos/carrusel-
             Sobre<br><span class="inline-block pl-[8%]">nosotras</span>
           </h2>
           <div class="-mt-[6vw] lg:-mt-[3vw] ml-auto w-[78%] aspect-[4/5] overflow-hidden bg-stone">
-            <img src="/img/productos/22.jpg" alt="Interior de la tienda MiMi" class="w-full h-full object-cover">
+            <img [src]="portada.url(3)" alt="Interior de la tienda MiMi" class="w-full h-full object-cover">
           </div>
         </div>
         <div class="max-w-lg relative z-20 bg-paper">
@@ -156,10 +191,10 @@ import { CarruselProductos } from '../../components/carrusel-productos/carrusel-
     <section class="pt-14 md:pt-16">
       <h2 class="text-center text-4xl sm:text-5xl uppercase">Nuestras colecciones</h2>
       <div class="mt-10 grid grid-cols-2 md:grid-cols-3">
-        @for (c of categorias; track c.nombre) {
+        @for (c of categorias; track c.nombre; let i = $index) {
           <a routerLink="/tienda" [queryParams]="c.params"
              class="group relative aspect-[3/4] md:aspect-[4/5] overflow-hidden bg-stone grid place-items-center">
-            <img [src]="c.img" [alt]="c.nombre" loading="lazy" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+            <img [src]="portada.url(4 + i)" [alt]="c.nombre" loading="lazy" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
             <span class="relative max-w-[calc(100%-1.5rem)] text-center leading-snug bg-[#8a6670]/90 text-white px-4 py-2.5 text-xs sm:text-sm md:text-base uppercase tracking-[0.12em] sm:tracking-[0.15em]">{{ c.nombre }}</span>
           </a>
         }
@@ -193,9 +228,13 @@ import { CarruselProductos } from '../../components/carrusel-productos/carrusel-
   `
 })
 export class Home implements OnInit {
-  private tienda = inject(TiendaService);
+  tienda = inject(TiendaService);
   private carrito = inject(CarritoService);
   private todos = signal<Producto[]>([]);
+  opSrv = inject(OpinionesService);
+  portada = inject(PortadaService);
+  opiniones = signal<Opinion[]>([]);
+  verOpinion = signal<Opinion | null>(null);
   error = signal(false);
 
   hero = [
@@ -234,6 +273,7 @@ export class Home implements OnInit {
   anadido = signal<number | null>(null);
 
   ngOnInit() {
+    this.opSrv.publicas().then(l => this.opiniones.set(l.length || !environment.opinionesEjemplo ? l.filter(o => o.fotos.length) : EJEMPLOS)).catch(() => { if (environment.opinionesEjemplo) this.opiniones.set(EJEMPLOS); });
     this.tienda.productos().subscribe({
       next: p => this.todos.set(p),
       error: () => this.error.set(true),

@@ -2,7 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CurrencyPipe } from '@angular/common';
 import { Meta, Title } from '@angular/platform-browser';
-import { Color, Producto, TiendaService, descuento } from '../../services/tienda.service';
+import { Color, Producto, TiendaService, descuento, unidadesVariante } from '../../services/tienda.service';
 import { FavoritosService } from '../../services/favoritos.service';
 import { enlaceContacto, hayWhatsapp } from '../../services/contacto';
 import { CarritoService } from '../../services/carrito.service';
@@ -124,7 +124,7 @@ function existeImagen(url: string): Promise<boolean> {
               <legend class="text-xs uppercase tracking-widest">Color: <span class="text-ink-soft normal-case tracking-normal">{{ color()?.nombre }}</span></legend>
               <div class="mt-3 flex flex-wrap gap-3">
                 @for (c of p.colores; track c.nombre) {
-                  <button type="button" (click)="color.set(c)" [title]="c.nombre" [attr.aria-label]="c.nombre"
+                  <button type="button" (click)="elegirColor(p, c)" [title]="c.nombre" [attr.aria-label]="c.nombre"
                           [attr.aria-pressed]="color()?.nombre === c.nombre"
                           class="w-9 h-9 rounded-full border-2 transition"
                           [class]="color()?.nombre === c.nombre ? 'border-ink ring-2 ring-offset-2 ring-offset-paper ring-ink/20' : 'border-ink/20'"
@@ -137,8 +137,8 @@ function existeImagen(url: string): Promise<boolean> {
               <legend class="text-xs uppercase tracking-widest">Talla</legend>
               <div class="mt-3 flex flex-wrap gap-2">
                 @for (t of p.tallas; track t) {
-                  <button type="button" (click)="elegirTalla(t)" [attr.aria-pressed]="talla() === t"
-                          class="min-w-12 px-3 h-11 border rounded-lg text-sm transition"
+                  <button type="button" (click)="elegirTalla(t)" [attr.aria-pressed]="talla() === t" [disabled]="agotada(p, t)"
+                          class="min-w-12 px-3 h-11 border rounded-lg text-sm transition disabled:opacity-35 disabled:line-through disabled:cursor-not-allowed"
                           [class]="talla() === t ? 'bg-pine text-white border-pine' : 'border-ink/30 hover:border-ink'">{{ t }}</button>
                 }
               </div>
@@ -163,7 +163,7 @@ function existeImagen(url: string): Promise<boolean> {
             <div aria-live="polite">
               @if (sinStock()) {
                 <p class="mt-3 text-sm text-clay" role="alert">
-                  Ya tienes en tu bolsa todas las unidades que quedan ({{ p.stock }}). <a routerLink="/carrito" class="underline">Ver bolsa</a>
+                  Ya tienes en tu bolsa todas las unidades que quedan de este color y talla. <a routerLink="/carrito" class="underline">Ver bolsa</a>
                 </p>
               }
               @if (anadido()) {
@@ -283,6 +283,7 @@ export class ProductoPage implements OnInit {
    * (25-2.jpg, 25-3.jpg…, hasta 8). Basta con subir los archivos a /img/productos; no hay que tocar código.
    */
   private async cargarFotos(p: Producto) {
+    if (p.fotos?.length) { this.fotos.set(p.fotos); return; }
     if (!p.imagen) return;
     this.fotos.set([p.imagen]);
     const ext = /\.(jpe?g|png|webp)$/i.exec(p.imagen)?.[0] ?? '.jpg';
@@ -342,6 +343,16 @@ export class ProductoPage implements OnInit {
     else if (e.key === 'ArrowRight') this.siguiente();
   }
 
+  elegirColor(p: Producto, c: Color) {
+    this.color.set(c);
+    const t = this.talla();
+    if (t && unidadesVariante(p, c.nombre, t) <= 0) this.talla.set(null);
+  }
+
+  agotada(p: Producto, t: string) {
+    return unidadesVariante(p, this.color()?.nombre, t) <= 0;
+  }
+
   elegirTalla(t: string) {
     this.talla.set(t);
     this.faltaTalla.set(false);
@@ -362,7 +373,7 @@ export class ProductoPage implements OnInit {
     }
     this.faltaTalla.set(false);
     const ok = this.carrito.anadir({
-      productoId: p.id, nombre: p.nombre, precio: p.precio, imagen: p.imagen, stock: p.stock,
+      productoId: p.id, nombre: p.nombre, precio: p.precio, imagen: p.imagen, stock: unidadesVariante(p, color.nombre, talla),
       talla, color: color.nombre, colorHex: color.hex, tonoA: p.tonoA, tonoB: p.tonoB,
     });
     this.sinStock.set(!ok);

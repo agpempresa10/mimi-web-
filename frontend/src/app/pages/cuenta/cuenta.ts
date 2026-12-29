@@ -1,17 +1,20 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { Producto, TiendaService } from '../../services/tienda.service';
+import { FavoritosService } from '../../services/favoritos.service';
+import { ProductoCard } from '../../components/producto-card/producto-card';
 import { AuthService, DireccionCuenta, DireccionForm, PedidoCuenta, mensajeError } from '../../services/auth.service';
 
-type Seccion = 'datos' | 'pedidos' | 'direcciones' | 'seguridad';
+type Seccion = 'datos' | 'pedidos' | 'direcciones' | 'seguridad' | 'favoritos';
 
 const DIRECCION_VACIA = (): DireccionForm => ({ nombre: '', direccion: '', cp: '', ciudad: '', provincia: '', telefono: '', principal: false });
 
 /** Zona privada: perfil, pedidos, direcciones y seguridad de la cuenta. */
 @Component({
   selector: 'app-cuenta',
-  imports: [FormsModule, RouterLink, CurrencyPipe, DatePipe],
+  imports: [FormsModule, RouterLink, CurrencyPipe, DatePipe, ProductoCard],
   template: `
     @if (auth.usuario(); as u) {
       <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-6">
@@ -30,7 +33,7 @@ const DIRECCION_VACIA = (): DireccionForm => ({ nombre: '', direccion: '', cp: '
             @if (auth.esAdmin()) {
               <a routerLink="/admin" class="shrink-0 px-4 py-2.5 text-xs uppercase tracking-[0.2em] bg-pine text-white rounded-full md:rounded-none">Panel de administración</a>
             }
-            <a routerLink="/favoritos" class="shrink-0 px-4 py-2.5 text-xs uppercase tracking-[0.2em] border border-ink/20 hover:border-ink rounded-full md:rounded-none">Mis favoritos</a>
+            
             <button type="button" (click)="salir()" class="shrink-0 text-left px-4 py-2.5 text-xs uppercase tracking-[0.2em] text-ink-soft hover:text-pine">Cerrar sesión</button>
           </nav>
 
@@ -194,6 +197,20 @@ const DIRECCION_VACIA = (): DireccionForm => ({ nombre: '', direccion: '', cp: '
               }
             }
 
+            <!-- FAVORITOS -->
+            @if (seccion() === 'favoritos') {
+              <h2 class="text-2xl uppercase">Mis favoritos</h2>
+              @if (favoritas().length) {
+                <p class="mt-1 text-sm text-ink-soft">{{ favoritas().length }} artículos</p>
+                <div class="mt-5 grid grid-cols-2 lg:grid-cols-3 gap-px">
+                  @for (p of favoritas(); track p.id) { <app-producto-card [producto]="p" /> }
+                </div>
+              } @else {
+                <p class="mt-4 text-ink-soft">Aún no tienes favoritos. Pulsa el corazón de cualquier prenda para guardarla aquí.</p>
+                <a routerLink="/tienda" class="btn btn-dark inline-block mt-5 px-6 py-3 text-xs uppercase tracking-[0.2em]">Ir a la tienda</a>
+              }
+            }
+
             <!-- SEGURIDAD -->
             @if (seccion() === 'seguridad') {
               <h2 class="text-2xl uppercase">Cambiar contraseña</h2>
@@ -245,12 +262,17 @@ const DIRECCION_VACIA = (): DireccionForm => ({ nombre: '', direccion: '', cp: '
 })
 export class Cuenta implements OnInit {
   auth = inject(AuthService);
+  private tienda = inject(TiendaService);
+  private favs = inject(FavoritosService);
+  private productos = signal<Producto[]>([]);
+  favoritas = computed(() => this.productos().filter(p => this.favs.es(p.id)));
 
   secciones: { id: Seccion; texto: string }[] = [
     { id: 'datos', texto: 'Mis datos' },
     { id: 'pedidos', texto: 'Mis pedidos' },
     { id: 'direcciones', texto: 'Direcciones' },
     { id: 'seguridad', texto: 'Seguridad' },
+    { id: 'favoritos', texto: 'Mis favoritos' },
   ];
   seccion = signal<Seccion>('datos');
   cargando = signal(false);
@@ -278,6 +300,7 @@ export class Cuenta implements OnInit {
     this.mensaje.set('');
     this.error.set('');
     this.editando.set(null);
+    if (s === 'favoritos' && !this.productos().length) this.tienda.productos().subscribe({ next: p => this.productos.set(p), error: () => {} });
     if (s === 'pedidos') this.cargar(async () => this.pedidos.set(await this.auth.pedidos()));
     if (s === 'direcciones') this.cargar(async () => this.direcciones.set(await this.auth.direcciones()));
   }

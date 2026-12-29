@@ -1,6 +1,6 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, shareReplay } from 'rxjs';
+import { Observable, map, shareReplay } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 export interface Color { nombre: string; hex: string; }
@@ -21,6 +21,26 @@ export interface Producto {
   imagen: string | null;
   tipo: string | null;
   stock: number;
+  /** Fotos subidas desde el panel (vacío en las prendas de ejemplo). */
+  fotos?: string[];
+  /** Unidades de cada color y talla. */
+  variantes?: Variante[];
+}
+
+export interface Subfiltro { id: number; categoria: string; nombre: string; }
+
+export interface Variante { color: string; talla: string; unidades: number; }
+
+/** Unidades de un color y talla concretos (si la prenda no tiene variantes, el stock total). */
+export function unidadesVariante(p: Producto, color: string | undefined, talla: string | undefined): number {
+  if (!p.variantes?.length) return p.stock;
+  return p.variantes.find(v => v.color === color && v.talla === talla)?.unidades ?? 0;
+}
+
+/** Las fotos subidas viven en el backend: les pone delante su dirección. */
+export function conRuta<T extends Producto>(p: T): T {
+  const abs = (u: string | null) => (u && u.startsWith('/api/') ? environment.apiUrl + u : u);
+  return { ...p, imagen: abs(p.imagen), fotos: (p.fotos ?? []).map(f => abs(f) as string) };
 }
 
 export interface TiendaInfo {
@@ -87,6 +107,28 @@ export class TiendaService {
   private api = `${environment.apiUrl}/api`;
   private info$?: Observable<TiendaInfo>;
 
+  /** Subfiltros de cada categoría (se editan desde el admin). null = aún no han llegado. */
+  readonly subfiltros = signal<Subfiltro[] | null>(null);
+  /** Número del cartel «Descuentos hasta X%». Lo cambia el admin. */
+  readonly descuentoMax = signal(20);
+  readonly tipos = computed<Record<string, string[]>>(() => {
+    const l = this.subfiltros();
+    if (!l) return { 'Ropa': TIPOS_ROPA, 'Calzado': TIPOS_CALZADO, 'MiMi Kids': TIPOS_KIDS };
+    const r: Record<string, string[]> = {};
+    for (const s of l) (r[s.categoria] ??= []).push(s.nombre);
+    return r;
+  });
+
+  constructor() { this.cargarSubfiltros(); this.cargarAjustes(); }
+
+  cargarAjustes() {
+    this.http.get<{ descuentoMax: number }>(`${this.api}/ajustes`).subscribe({ next: a => this.descuentoMax.set(a.descuentoMax), error: () => {} });
+  }
+
+  cargarSubfiltros() {
+    this.http.get<Subfiltro[]>(`${this.api}/subfiltros`).subscribe({ next: l => this.subfiltros.set(l), error: () => {} });
+  }
+
   /** Datos de la tienda (se piden una sola vez). */
   info(): Observable<TiendaInfo> {
     return this.info$ ??= this.http.get<TiendaInfo>(`${this.api}/tienda`).pipe(shareReplay(1));
@@ -96,15 +138,15 @@ export class TiendaService {
     const params: Record<string, string> = {};
     if (categoria) params['categoria'] = categoria;
     if (destacados) params['destacados'] = 'true';
-    return this.http.get<Producto[]>(`${this.api}/productos`, { params });
+    return this.http.get<Producto[]>(`${this.api}/productos`, { params }).pipe(map(l => l.map(conRuta)));
   }
 
   producto(id: number): Observable<Producto> {
-    return this.http.get<Producto>(`${this.api}/productos/${id}`);
+    return this.http.get<Producto>(`${this.api}/productos/${id}`).pipe(map(conRuta));
   }
 
   relacionados(id: number): Observable<Producto[]> {
-    return this.http.get<Producto[]>(`${this.api}/productos/${id}/relacionados`);
+    return this.http.get<Producto[]>(`${this.api}/productos/${id}/relacionados`).pipe(map(l => l.map(conRuta)));
   }
 
   /** Crea el pago en la pasarela y devuelve la URL a la que redirigir al cliente. */
