@@ -1,0 +1,8 @@
+{
+  "name": "mimi-web",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist/tienda-frontend/browser",
+    "not_found_handling": "single-page-application"
+  }
+}
