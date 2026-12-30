@@ -1,0 +1,12 @@
+name = "mimi-keepalive"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Visita el back cada 5 minutos para que Render no lo duerma.
+[triggers]
+crons = ["*/5 * * * *"]
+
+[vars]
+# "si" = mantenerlo despierto, "no" = dejar que se apague
+ACTIVO = "si"
+BACK_URL = "https://mimi-web-z54m.onrender.com/"
